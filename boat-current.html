@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat and Current</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, classroom
+   IDEA a river seen from above, the boat's own push and the current's push drawn as arrows
+   PICTURE wide river scene with moving current lines and the boat travelling at the combined speed
+   COLOUR river teal ground, deep ink, boat orange, current blue-white, result yellow
+   TYPE Outfit + Inter
+   LAYOUT title and toggle across the top, river full width, arrow model under it; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1d24);--ink:light-dark(#0d2630,#e6f2f4);--soft:light-dark(#4a6670,#9fb9c0);--line:light-dark(#d4e3e7,#24414b);--panel:light-dark(#f0f7f8,#122a33);--boat:#f06a24;--cur:light-dark(#1f7fb8,#5cb8ec);--res:light-dark(#c99500,#f4c430);--water:light-dark(#2a8fa6,#155466);--water2:light-dark(#1d7a90,#0f4352);--bank:light-dark(#d8c38f,#5d5236)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,46px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 24px/1.15 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.prob{max-width:620px;color:var(--soft);margin:0}
+.prob b{color:var(--ink)}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--res);outline-offset:2px}
+.river{position:relative;height:clamp(240px,34vw,380px);margin-top:22px;border-radius:16px;overflow:hidden}
+.river svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:16px;top:14px;background:rgba(6,30,38,.78);color:#fff;border-radius:10px;padding:8px 14px;font:600 15px Inter,sans-serif}
+.tag strong{font:700 26px Outfit,sans-serif;display:block;line-height:1.1}
+.flowtag{position:absolute;right:16px;bottom:14px;background:rgba(6,30,38,.78);color:#fff;border-radius:10px;padding:6px 12px;font-size:14px}
+.model{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}
+.row .lab{font-weight:600;font-size:15px;line-height:1.25}
+.row .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.track{position:relative;height:34px}
+.arr{position:absolute;top:7px;height:20px;transition:left .6s ease,width .6s ease}
+.arr::before{content:"";position:absolute;top:6px;height:8px;left:0;right:14px;background:currentColor;border-radius:3px}
+.arr::after{content:"";position:absolute;top:0;right:0;border-left:16px solid currentColor;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.arr.l::before{left:14px;right:0}
+.arr.l::after{right:auto;left:0;border-left:0;border-right:16px solid currentColor}
+.arr span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:700 15px Outfit,sans-serif;white-space:nowrap;color:var(--ink)}
+.b{color:var(--boat)}.c{color:var(--cur)}.r{color:var(--res)}
+.rule{border-top:2px dashed var(--line);margin:18px 0 4px}
+.note{font-size:15px;color:var(--soft);margin:12px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 0;font-size:14px}
+.key i{display:inline-block;width:22px;height:8px;border-radius:3px;background:currentColor;margin-right:6px;vertical-align:middle}
+ol{margin:8px 0 0;padding-left:22px}
+ol li{margin-bottom:10px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sum div{border-radius:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.sum b{font:700 22px Outfit,sans-serif;display:block}
+@media(max-width:820px){.model{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:2px;margin-top:20px}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Riding with the current, fighting against it</h1>
+      <p class="prob">Problem 2. A boat travels <b>downstream at 23 km/h</b> because the current helps it along. Going <b>upstream it only manages 9 km/h</b> because the current pushes back.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Direction of travel">
+      <button id="bDown" aria-pressed="true">Downstream</button>
+      <button id="bUp" aria-pressed="false">Upstream</button>
+    </div>
+  </div>
+  <div class="river" id="river">
+    <svg id="scene" viewBox="0 0 1000 360" preserveAspectRatio="xMidYMid slice" aria-label="Boat on a river"></svg>
+    <div class="tag" id="tag">Going downstream<strong>23 km/h</strong></div>
+    <div class="flowtag">River flows this way →</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap model">
+  <div class="card">
+    <h2 id="mTitle">Downstream: the pushes add together</h2>
+    <div class="key"><span class="b"><i></i><span style="color:var(--ink)">boat's own push (engine)</span></span><span class="c"><i></i><span style="color:var(--ink)">current's push</span></span><span class="r"><i></i><span style="color:var(--ink)">speed you actually see</span></span></div>
+    <div class="row"><div class="lab">Boat's own push<small>same on both trips</small></div><div class="track"><div class="arr b" id="aB"><span>?</span></div></div></div>
+    <div class="row"><div class="lab">Current's push<small>always flows right</small></div><div class="track"><div class="arr c" id="aC"><span>?</span></div></div></div>
+    <div class="rule"></div>
+    <div class="row"><div class="lab">Speed on the river<small>what we measure</small></div><div class="track"><div class="arr r" id="aR"><span id="rLab">23 km/h</span></div></div></div>
+    <p class="note" id="mNote">The current's arrow starts where the boat's arrow ends, so the two pushes stack up into one longer trip arrow.</p>
+  </div>
+  <div class="card">
+    <h2>Compare the two trips</h2>
+    <div class="sum"><div>Downstream<b>23 km/h</b>boat + current</div><div>Upstream<b>9 km/h</b>boat against current</div></div>
+    <h2 style="margin-top:22px">Think about it</h2>
+    <ol>
+      <li>Which arrows stay exactly the same length when the boat turns around? Which one flips?</li>
+      <li>Why is the downstream arrow longer than the boat's own push?</li>
+      <li>Why is the upstream arrow shorter than the boat's own push?</li>
+      <li>What two unknowns would you name with letters?</li>
+    </ol>
+  </div>
+</div></section>
+
+<script>
+{
+const B=16,C=7,MAX=B+C;
+let mode='down',t0=performance.now(),bx=0;
+const svg=document.getElementById('scene');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let s=12345;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const flows=Array.from({length:26},()=>({x:rnd()*1100,y:95+rnd()*170,w:40+rnd()*70}));
+const reeds=Array.from({length:30},(_,i)=>({x:i*36+rnd()*20,h:10+rnd()*16}));
+svg.innerHTML=`
+<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)"/><stop offset="1" stop-color="var(--water2)"/></linearGradient></defs>
+<rect width="1000" height="360" fill="url(#w)"/>
+<rect width="1000" height="70" fill="var(--bank)"/><rect y="290" width="1000" height="70" fill="var(--bank)"/>
+${reeds.map(r=>`<path d="M${r.x} 70 q3 -${r.h} 6 0 M${r.x+8} 290 q3 ${r.h} 6 0" stroke="#5f8a3a" stroke-width="4" fill="none"/>`).join('')}
+<g id="flows">${flows.map((f,i)=>`<g id="f${i}"><path d="M0 0 h${f.w}" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><path d="M${f.w-8} -5 l8 5 -8 5" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g>`).join('')}</g>
+<g id="boat"><g id="hull">
+ <path d="M-70 -14 h110 q38 14 0 28 h-110 z" fill="#000" opacity=".18" transform="translate(4 8)"/>
+ <path d="M-70 -18 h110 q42 18 0 36 h-110 z" fill="var(--boat)"/>
+ <path d="M-62 -11 h96 q26 11 0 22 h-96 z" fill="#fff4e8"/>
+ <rect x="-34" y="-9" width="34" height="18" rx="4" fill="#1d3b47"/>
+ <path d="M-80 -6 l-30 -10 M-80 6 l-30 10 M-82 0 h-44" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+</g></g>`;
+const boat=document.getElementById('boat'),hull=document.getElementById('hull');
+const fEls=flows.map((f,i)=>document.getElementById('f'+i));
+function frame(now){
+  const dt=Math.min(.05,(now-t0)/1000);t0=now;
+  const k=reduce?0:22;
+  flows.forEach((f,i)=>{f.x+=C*k*dt;if(f.x>1080)f.x=-120;fEls[i].setAttribute('transform',`translate(${f.x} ${f.y})`)});
+  const v=mode==='down'?(B+C):-(B-C);
+  bx+=v*k*dt;if(bx>1140)bx=-140;if(bx<-140)bx=1140;
+  boat.setAttribute('transform',`translate(${reduce?500:bx} 180)`);
+  hull.setAttribute('transform',mode==='down'?'':'scale(-1 1)');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const pct=v=>v/MAX*100;
+function place(el,a,b){const l=Math.min(a,b),w=Math.abs(b-a);el.style.left=pct(l)+'%';el.style.width=pct(w)+'%';el.classList.toggle('l',b<a)}
+const aB=document.getElementById('aB'),aC=document.getElementById('aC'),aR=document.getElementById('aR');
+function set(m){
+  mode=m;bx=m==='down'?-140:1140;
+  document.getElementById('bDown').setAttribute('aria-pressed',m==='down');
+  document.getElementById('bUp').setAttribute('aria-pressed',m==='up');
+  const down=m==='down';
+  document.getElementById('tag').innerHTML=(down?'Going downstream':'Going upstream')+`<strong>${down?23:9} km/h</strong>`;
+  document.getElementById('rLab').textContent=(down?23:9)+' km/h';
+  document.getElementById('mTitle').textContent=down?'Downstream: the pushes add together':'Upstream: the current pushes back';
+  document.getElementById('mNote').textContent=down?"The current's arrow starts where the boat's arrow ends, so the two pushes stack up into one longer trip arrow.":"The boat now points left, but the current still flows right. Its arrow starts at the tip of the boat's arrow and drags it back, leaving a shorter trip arrow.";
+  if(down){place(aB,0,B);place(aC,B,B+C);place(aR,0,B+C)}
+  else{place(aB,MAX,MAX-B);place(aC,MAX-B,MAX-B+C);place(aR,MAX,MAX-B+C)}
+}
+document.getElementById('bDown').onclick=()=>set('down');
+document.getElementById('bUp').onclick=()=>set('up');
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')set('up');if(e.key==='ArrowRight')set('down')});
+set('down');
+}
+</script>
+
+</html>
