@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laws of Exponents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141b2b,#e8ecf5);--soft:light-dark(#566079,#a2abc2);
+--line:light-dark(#dde2ee,#273049);--panel:light-dark(#f3f5fa,#161d2d);
+--a:light-dark(#1f5fa8,#6aa8ff);--b:light-dark(#d1452b,#ff8a6b);--c:light-dark(#178a5a,#4fd39a);--d:light-dark(#a86b00,#f5c04a);--e:light-dark(#7a3fc4,#b98bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.band.alt{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--a);margin:0 0 6px}
+h1{font:700 clamp(30px,4.4vw,46px)/1.08 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 22px/1.2 Outfit,sans-serif;margin:0 0 8px}
+h3{font:700 18px/1.2 Outfit,sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);max-width:760px;margin:0;font-size:17px}
+p{margin:.5em 0}
+/* tabs + base picker */
+.bar{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-top:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-selected=true]{background:var(--a);color:var(--bg);border-color:var(--a)}
+.seg{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--soft);font-size:15px}
+.seg button{min-width:44px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:600 15px Inter,sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+.var{font-family:"Times New Roman",Times,serif;font-style:italic}
+/* lab layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;position:relative;overflow:hidden}
+.tiles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;min-height:250px;padding:26px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card.warn{border-left:5px solid var(--b)}
+.card.tip{border-left:5px solid var(--c)}
+.rule{font-size:22px;margin:6px 0 10px}
+.ctl{display:grid;gap:4px;margin:12px 0}
+.ctl label{font-weight:600;font-size:15px;display:block}
+.ctl label output{float:right;font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--a);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.formula{font-size:clamp(15px,2.1vw,19px);margin:14px 2px 0;min-height:2.2em}
+.formula .katex-display{margin:0;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.formula.dim{color:var(--soft)}
+.hint{color:var(--soft);font-size:14px;margin-top:8px}
+/* tiles */
+.tile{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:11px;border:2px solid var(--tc);
+  background:color-mix(in srgb,var(--tc) 15%,var(--bg));color:var(--ink);font:700 21px Outfit,sans-serif;position:relative;transition:opacity .3s,box-shadow .3s}
+.tile.var{font:italic 700 24px "Times New Roman",Times,serif}
+.tile.x{opacity:.3}
+.tile.x::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:3px;margin-top:-1.5px;background:var(--b);border-radius:2px;transform:rotate(-38deg);animation:strike .3s ease-out both}
+.tile.keep{box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 40%,transparent)}
+.tile[data-i]::after{content:attr(data-i);position:absolute;top:-10px;right:-10px;background:var(--ink);color:var(--bg);font:700 11px Inter,sans-serif;min-width:21px;height:21px;padding:0 4px;border-radius:11px;display:grid;place-items:center;animation:pop .35s var(--dl,0ms) both}
+@keyframes strike{from{transform:rotate(-38deg) scaleX(0)}to{transform:rotate(-38deg) scaleX(1)}}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
+.grp{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border:2px dashed var(--line);border-radius:16px}
+.lbl{font-size:14px;color:var(--soft);font-weight:600;text-align:center;animation:fade .45s both}
+.op{font:700 30px Outfit,sans-serif;color:var(--soft)}
+.dot{font:700 22px Outfit,sans-serif;color:var(--soft);margin:0 -2px}
+.paren{font:300 52px/1 Outfit,sans-serif;color:var(--soft);margin-top:-6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:9px}
+.frac>.fbar{height:3px;background:var(--ink);align-self:stretch;border-radius:2px;min-width:46px}
+.prow{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.pstack{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ptag{font:600 14px Inter,sans-serif;color:var(--soft);margin-left:6px;white-space:nowrap}
+/* zero/negative staircase */
+.stair{display:flex;flex-direction:column;gap:0;padding:16px 8px;min-height:250px}
+.zrow{display:grid;grid-template-columns:64px minmax(0,1.5fr) 82px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.zrow.zero{border:2px solid var(--d)}
+.zrow.neg{border-color:color-mix(in srgb,var(--e) 55%,var(--line))}
+.zrow .zv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.zbar{height:14px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:7px;overflow:hidden}
+.zbar i{display:block;height:100%;min-width:3px;background:var(--a);border-radius:7px}
+.zrow.zero .zbar i{background:var(--d)}.zrow.neg .zbar i{background:var(--e)}
+.zstep{font:700 13px Inter,sans-serif;color:var(--b);padding:3px 0 3px 18px;animation:fade .4s both}
+@media (max-width:560px){.zrow{grid-template-columns:52px minmax(0,1fr) 70px}.zbar{grid-column:1/-1}}
+/* practice */
+.prac{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.prac{grid-template-columns:1fr}}
+.qbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+.qtex{font-size:clamp(20px,3vw,28px);min-height:2.4em}
+.qtex .katex-display{margin:0;overflow-x:auto;overflow-y:hidden}
+.ans{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:14px 0}
+.ans label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--soft)}
+.ans input{width:104px;font:700 22px Outfit,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+select{font:600 15px Inter,sans-serif;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{min-height:3em;margin-top:6px}
+.fb.good{color:var(--c)}.fb.bad{color:var(--b)}
+.fb b{font-weight:700}
+.score{font:700 30px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+/* cheat sheet */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.sheet .card{margin:0;display:flex;flex-direction:column;gap:6px}
+.sheet .card .rule{font-size:20px;margin:2px 0}
+.sheet .card p{color:var(--soft);font-size:14px;margin:0;flex:1}
+.sheet .card button{align-self:flex-start;margin-top:6px}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <p class="kicker">Algebra · Exponents</p>
+    <h1>The Laws of Exponents</h1>
+    <p class="lead">An exponent counts how many times a base is used as a factor. Each law below is just a shortcut for counting factors. Move the sliders and press the buttons to see the factors combine, cancel and regroup.</p>
+
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Exponent laws">
+        <button role="tab" data-tab="meaning">What is an exponent?</button>
+        <button role="tab" data-tab="product">Product</button>
+        <button role="tab" data-tab="quotient">Quotient</button>
+        <button role="tab" data-tab="power">Power of a power</button>
+        <button role="tab" data-tab="prodpow">Power of a product</button>
+        <button role="tab" data-tab="quotpow">Power of a quotient</button>
+        <button role="tab" data-tab="zeroneg">Zero &amp; negative</button>
+      </div>
+      <div class="seg" id="basePick" aria-label="Choose the base">Base:
+        <button data-b="2">2</button><button data-b="3">3</button><button data-b="10">10</button><button data-b="x" class="var">x</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+
+<!-- MEANING -->
+<section class="lab" id="tab-meaning" role="tabpanel">
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="me-stage"></div></div>
+      <div class="formula" id="me-f1"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Repeated multiplication</h2>
+        <div class="rule" data-tex="a^n = \underbrace{a\cdot a\cdots a}_{n\text{ factors}}"></div>
+        <p>The <b>base</b> is the number being multiplied. The <b>exponent</b> tells you how many copies of the base are multiplied together.</p>
+        <div class="ctl"><label for="me-n">Exponent <output id="me-n-v"></output></label><input type="range" id="me-n" min="1" max="8" value="3"></div>
+      </div>
+      <div class="card warn">
+        <h3>Common mistake</h3>
+        <p>An exponent is not “base times exponent.”</p>
+        <div class="formula" id="me-f2" style="margin-top:4px"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section class="lab" id="tab-product" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="pr-stage"></div></div>
+      <div class="formula" id="pr-f1"></div>
+      <div class="formula" id="pr-f2"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Product rule</h2>
+        <div class="rule" data-tex="a^m\cdot a^n = a^{m+n}"></div>
+        <p>When you multiply powers with the <b>same base</b>, put all the factors in one row. The count of factors is the sum of the exponents.</p>
+        <div class="ctl"><label for="pr-m">m (blue) <output id="pr-m-v"></output></label><input type="range" id="pr-m" min="1" max="6" value="3"></div>
+        <div class="ctl"><label for="pr-n">n (red) <output id="pr-n-v"></output></label><input type="range" id="pr-n" min="1" max="6" value="2"></div>
+        <div class="btns"><button class="primary" id="pr-go">Combine</button></div>
+      </div>
+      <div class="card warn">
+        <h3>Same base only</h3>
+        <p>The rule needs the same base. <span data-tex="2^3\cdot 5^2"></span> can't be combined into one power, and you add the exponents, never multiply them.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- QUOTIENT -->
+<section class="lab" id="tab-quotient" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="qu-stage"></div></div>
+      <div class="formula" id="qu-f1"></div>
+      <div class="formula" id="qu-f2"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Quotient rule</h2>
+        <div class="rule" data-tex="\dfrac{a^m}{a^n} = a^{m-n}"></div>
+        <p>Each factor on top cancels with a matching factor on the bottom, since <span data-tex="\tfrac{a}{a}=1"></span>. What's left is the difference of the exponents.</p>
+        <div class="ctl"><label for="qu-m">m (top) <output id="qu-m-v"></output></label><input type="range" id="qu-m" min="1" max="8" value="5"></div>
+        <div class="ctl"><label for="qu-n">n (bottom) <output id="qu-n-v"></output></label><input type="range" id="qu-n" min="1" max="8" value="2"></div>
+        <div class="btns"><button class="primary" id="qu-go">Cancel pairs</button><button id="qu-reset">Reset</button></div>
+        <p class="hint">Try making the bottom bigger than the top, or the same size. That leads to the zero and negative exponent rules.</p>
+      </div>
+      <div class="card tip" id="qu-link" hidden>
+        <h3>Notice</h3>
+        <p id="qu-link-t"></p>
+        <button data-goto="zeroneg">Go to Zero &amp; negative →</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- POWER OF A POWER -->
+<section class="lab" id="tab-power" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="po-stage"></div></div>
+      <div class="formula" id="po-f1"></div>
+      <div class="formula" id="po-f2"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Power of a power</h2>
+        <div class="rule" data-tex="(a^m)^n = a^{m\cdot n}"></div>
+        <p>Raising <span data-tex="a^m"></span> to the <span data-tex="n"></span> means writing it down <span data-tex="n"></span> times. That makes a rectangle: <span data-tex="n"></span> rows of <span data-tex="m"></span> factors, which is <span data-tex="m\cdot n"></span> factors in all.</p>
+        <div class="ctl"><label for="po-m">m (inside) <output id="po-m-v"></output></label><input type="range" id="po-m" min="1" max="5" value="2"></div>
+        <div class="ctl"><label for="po-n">n (outside) <output id="po-n-v"></output></label><input type="range" id="po-n" min="1" max="5" value="3"></div>
+        <div class="btns"><button class="primary" id="po-go">Count the factors</button></div>
+      </div>
+      <div class="card warn">
+        <h3>Don't mix it up</h3>
+        <p><span data-tex="(a^m)^n"></span> multiplies exponents, while <span data-tex="a^m\cdot a^n"></span> adds them.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- POWER OF A PRODUCT -->
+<section class="lab" id="tab-prodpow" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="pp-stage"></div></div>
+      <div class="formula" id="pp-f1"></div>
+      <div class="formula" id="pp-f2"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Power of a product</h2>
+        <div class="rule" data-tex="(xy)^n = x^n\,y^n"></div>
+        <p>Every copy of <span data-tex="(xy)"></span> brings one <span data-tex="x"></span> and one <span data-tex="y"></span>. Multiplication can be done in any order, so sort them: <span data-tex="n"></span> of each.</p>
+        <div class="ctl"><label for="pp-n">n <output id="pp-n-v"></output></label><input type="range" id="pp-n" min="1" max="5" value="3"></div>
+        <div class="btns"><button class="primary" id="pp-go">Regroup</button></div>
+      </div>
+      <div class="card warn">
+        <h3>Products only, not sums</h3>
+        <p><span data-tex="(x+y)^2 \ne x^2+y^2"></span>. Check it with numbers: <span data-tex="(2+3)^2 = 25"></span> but <span data-tex="2^2+3^2 = 13"></span>.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- POWER OF A QUOTIENT -->
+<section class="lab" id="tab-quotpow" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="tiles" id="qp-stage"></div></div>
+      <div class="formula" id="qp-f1"></div>
+      <div class="formula" id="qp-f2"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Power of a quotient</h2>
+        <div class="rule" data-tex="\left(\dfrac{x}{y}\right)^n = \dfrac{x^n}{y^n}"></div>
+        <p>To multiply fractions, multiply the tops and multiply the bottoms. So <span data-tex="n"></span> copies of <span data-tex="\tfrac{x}{y}"></span> put <span data-tex="n"></span> factors of <span data-tex="x"></span> on top and <span data-tex="n"></span> factors of <span data-tex="y"></span> on the bottom.</p>
+        <div class="ctl"><label for="qp-n">n <output id="qp-n-v"></output></label><input type="range" id="qp-n" min="1" max="5" value="3"></div>
+        <div class="btns"><button class="primary" id="qp-go">Multiply the fractions</button></div>
+      </div>
+      <div class="card tip">
+        <h3>With numbers</h3>
+        <p><span data-tex="\left(\dfrac{2}{3}\right)^3 = \dfrac{2^3}{3^3} = \dfrac{8}{27}"></span></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ZERO & NEGATIVE -->
+<section class="lab" id="tab-zeroneg" role="tabpanel" hidden>
+  <div class="grid">
+    <div>
+      <div class="stage"><div class="stair" id="zn-stage"></div></div>
+      <div class="formula" id="zn-f1"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Zero &amp; negative exponents</h2>
+        <div class="rule" data-tex="a^0 = 1 \qquad a^{-n} = \dfrac{1}{a^n}"></div>
+        <p>Each step down in the exponent removes one factor, so you <b>divide by the base</b>. Keep stepping past <span data-tex="a^1"></span> and the pattern forces <span data-tex="a^0 = 1"></span>, then fractions.</p>
+        <div class="btns"><button class="primary" id="zn-down">Step down ÷ <span id="zn-b1">2</span></button><button id="zn-up">Step up</button><button id="zn-all">Show all</button></div>
+      </div>
+      <div class="card tip">
+        <h3>Same answer from the quotient rule</h3>
+        <p><span data-tex="\dfrac{a^3}{a^3} = 1"></span> and also <span data-tex="= a^{3-3} = a^0"></span>.<br><span data-tex="\dfrac{a^2}{a^5} = \dfrac{1}{a^3}"></span> and also <span data-tex="= a^{2-5} = a^{-3}"></span>.</p>
+      </div>
+      <div class="card warn">
+        <h3>Careful</h3>
+        <p>A negative exponent does not make the number negative: <span data-tex="2^{-3} = \tfrac18"></span>, not <span data-tex="-8"></span>. These rules need <span data-tex="a \ne 0"></span>.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</div>
+</main>
+
+<!-- PRACTICE -->
+<section class="band alt" id="practice">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2 style="font-size:28px">Practice</h2>
+    <p class="lead" style="margin-bottom:18px">Fill in the missing number. Use the hint button to jump to the law that helps.</p>
+    <div class="prac">
+      <div class="qbox">
+        <div class="qtex" id="q-tex"></div>
+        <form class="ans" id="q-form" autocomplete="off"></form>
+        <div class="btns">
+          <button class="primary" id="q-check" type="submit" form="q-form">Check</button>
+          <button id="q-new">New problem</button>
+          <button id="q-hint">Show me the law</button>
+        </div>
+        <div class="fb" id="q-fb" aria-live="polite"></div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="ctl" style="margin-top:0"><label for="q-kind">Problem type</label>
+          <select id="q-kind">
+            <option value="all">Mixed (all laws)</option>
+            <option value="product">Product rule</option>
+            <option value="quotient">Quotient rule</option>
+            <option value="power">Power of a power</option>
+            <option value="prodpow">Power of a product</option>
+            <option value="quotpow">Power of a quotient</option>
+            <option value="zeroneg">Zero &amp; negative</option>
+            <option value="mixed">Multi-step</option>
+          </select>
+        </div>
+        <p style="color:var(--soft);margin:14px 0 0">Score</p>
+        <div class="score" id="q-score">0 / 0</div>
+        <p style="color:var(--soft);margin:6px 0 0">Streak: <b id="q-streak">0</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHEAT SHEET -->
+<section class="band" id="sheet">
+  <div class="wrap">
+    <p class="kicker">Summary</p>
+    <h2 style="font-size:28px">All the laws in one place</h2>
+    <div class="sheet">
+      <div class="card"><h3>Product</h3><div class="rule" data-tex="a^m a^n = a^{m+n}"></div><p>Same base, multiply → add exponents.</p><button data-goto="product">Explore →</button></div>
+      <div class="card"><h3>Quotient</h3><div class="rule" data-tex="\dfrac{a^m}{a^n} = a^{m-n}"></div><p>Same base, divide → subtract exponents.</p><button data-goto="quotient">Explore →</button></div>
+      <div class="card"><h3>Power of a power</h3><div class="rule" data-tex="(a^m)^n = a^{mn}"></div><p>Power raised to a power → multiply exponents.</p><button data-goto="power">Explore →</button></div>
+      <div class="card"><h3>Power of a product</h3><div class="rule" data-tex="(ab)^n = a^n b^n"></div><p>The exponent goes to every factor inside.</p><button data-goto="prodpow">Explore →</button></div>
+      <div class="card"><h3>Power of a quotient</h3><div class="rule" data-tex="\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}"></div><p>The exponent goes to top and bottom.</p><button data-goto="quotpow">Explore →</button></div>
+      <div class="card"><h3>Zero exponent</h3><div class="rule" data-tex="a^0 = 1"></div><p>Any nonzero base to the zero power is 1.</p><button data-goto="zeroneg">Explore →</button></div>
+      <div class="card"><h3>Negative exponent</h3><div class="rule" data-tex="a^{-n} = \dfrac{1}{a^n}"></div><p>Negative exponent → reciprocal, not a negative number.</p><button data-goto="zeroneg">Explore →</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>Laws of Exponents · interactive visual lesson</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let BASE='2';
+const isNum=b=>/^\d+$/.test(b);
+const pow=(b,n)=>BigInt(b)**BigInt(n);
+const fmt=v=>v.toLocaleString('en-US');
+const rep=(b,n,s='\\cdot ')=>n===0?'1':Array(n).fill(b).join(s);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function T(el,s,display){if(!el)return;if(window.katex){try{katex.render(s,el,{throwOnError:false,displayMode:!!display});return}catch(e){}}el.textContent=s}
+const F=(id,s)=>{const el=$(id);if(!s){el.innerHTML='';return}T(el,s,true)};
+function tile(b,key,color,extra=''){return `<span class="tile${isNum(b)?'':' var'}${extra?' '+extra:''}" data-k="${key}" style="--tc:var(${color})">${b}</span>`}
+const range=n=>[...Array(n).keys()];
+
+/* FLIP: animate keyed elements from their old spot to their new spot */
+function flip(root,mutate){
+  if(reduced){mutate();return}
+  const first=new Map();
+  root.querySelectorAll('[data-k]').forEach(el=>first.set(el.dataset.k,el.getBoundingClientRect()));
+  mutate();
+  let i=0;
+  root.querySelectorAll('[data-k]').forEach(el=>{
+    const f=first.get(el.dataset.k);
+    if(!f){el.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out',delay:i++*20,fill:'backwards'});return}
+    const l=el.getBoundingClientRect(),dx=f.left-l.left,dy=f.top-l.top;
+    if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.7,.2,1)',delay:i++*30,fill:'backwards'});
+  });
+}
+function bindRange(id,obj,key,cb){
+  const inp=$('#'+id),out=$('#'+id+'-v');
+  const sync=()=>{obj[key]=+inp.value;out.textContent=inp.value};
+  sync();inp.addEventListener('input',()=>{sync();cb()});
+}
+
+/* ---------- Meaning ---------- */
+const M={n:3};
+function rMeaning(anim){
+  const b=BASE,st=$('#me-stage');
+  const go=()=>{let h='';range(M.n).forEach(i=>{if(i)h+=`<span class="dot" data-k="d${i}">·</span>`;h+=tile(b,'t'+i,'--a')});
+    st.innerHTML=`<div class="grp"><div class="row">${h}</div><div class="lbl">${plural(M.n,'factor')} of ${b}</div></div>`};
+  anim?flip(st,go):go();
+  F('#me-f1',`${b}^{${M.n}} = ${rep(b,M.n)}`+(isNum(b)?` = ${fmt(pow(b,M.n))}`:''));
+  F('#me-f2',isNum(b)?`${b}^{${M.n}} = ${fmt(pow(b,M.n))} \\quad\\text{vs.}\\quad ${b}\\times ${M.n} = ${b*M.n}`:`x^{${M.n}} = ${rep('x',M.n)} \\quad\\text{vs.}\\quad ${M.n}x = ${rep('x',M.n,'+')}`);
+}
+
+/* ---------- Product ---------- */
+const P={m:3,n:2,on:false};
+function rProduct(anim){
+  const b=BASE,st=$('#pr-stage'),{m,n}=P;
+  const go=()=>{
+    const A=range(m).map(i=>tile(b,'a'+i,'--a')).join(''),B=range(n).map(i=>tile(b,'b'+i,'--b')).join('');
+    st.innerHTML=P.on
+      ?`<div class="grp"><div class="row">${A}${B}</div><div class="lbl">${m} + ${n} = ${plural(m+n,'factor')}</div></div>`
+      :`<div class="grp"><div class="row">${A}</div><div class="lbl">${plural(m,'factor')}</div></div><span class="op">·</span><div class="grp"><div class="row">${B}</div><div class="lbl">${plural(n,'factor')}</div></div>`;
+  };
+  anim?flip(st,go):go();
+  $('#pr-go').textContent=P.on?'Split apart':'Combine';
+  F('#pr-f1',`${b}^{${m}}\\cdot ${b}^{${n}} = (${rep(b,m)})(${rep(b,n)})`);
+  F('#pr-f2',P.on?`= ${rep(b,m+n)} = ${b}^{${m}+${n}} = ${b}^{${m+n}}`+(isNum(b)?` = ${fmt(pow(b,m+n))}`:''):'');
+}
+
+/* ---------- Quotient ---------- */
+const Q={m:5,n:2,done:false,timers:[]};
+function rQuotient(){
+  Q.timers.forEach(clearTimeout);Q.timers=[];Q.done=false;
+  const b=BASE,{m,n}=Q;
+  $('#qu-stage').innerHTML=`<div class="frac"><div class="row" id="qu-num">${range(m).map(i=>tile(b,'n'+i,'--a')).join('')}</div><div class="fbar"></div><div class="row" id="qu-den">${range(n).map(i=>tile(b,'d'+i,'--b')).join('')}</div></div>`;
+  F('#qu-f1',`\\dfrac{${b}^{${m}}}{${b}^{${n}}} = \\dfrac{${rep(b,m)}}{${rep(b,n)}}`);
+  F('#qu-f2','');$('#qu-link').hidden=true;$('#qu-go').disabled=false;
+}
+function cancelQuotient(){
+  if(Q.done)return;Q.done=true;$('#qu-go').disabled=true;
+  const b=BASE,{m,n}=Q,k=Math.min(m,n),num=$$('#qu-num .tile'),den=$$('#qu-den .tile'),step=reduced?0:380;
+  range(k).forEach(i=>Q.timers.push(setTimeout(()=>{num[i].classList.add('x');den[i].classList.add('x')},i*step)));
+  Q.timers.push(setTimeout(()=>{
+    num.slice(k).forEach(t=>t.classList.add('keep'));den.slice(k).forEach(t=>t.classList.add('keep'));
+    let s;
+    if(m>n)s=`= ${b}^{${m}-${n}} = ${b}^{${m-n}}`;
+    else if(m===n)s=`= 1 \\qquad\\text{and also}\\qquad ${b}^{${m}-${n}} = ${b}^{0}`;
+    else s=`= \\dfrac{1}{${b}^{${n-m}}} \\qquad\\text{and also}\\qquad ${b}^{${m}-${n}} = ${b}^{${m-n}}`;
+    F('#qu-f2',s);
+    if(m<=n){$('#qu-link').hidden=false;$('#qu-link-t').textContent=m===n
+      ?`Everything cancelled, so the answer is 1. The rule says the answer is ${b}^0. They must be equal, so ${b}^0 = 1.`
+      :`The leftover factors are on the bottom. The rule gives a negative exponent, so ${b}^${m-n} must mean 1 over ${b}^${n-m}.`}
+  },k*step+150));
+}
+
+/* ---------- Power of a power ---------- */
+const W={m:2,n:3,on:false};
+const COLS=['--a','--b','--c','--d','--e'];
+function rPower(anim){
+  const b=BASE,st=$('#po-stage'),{m,n}=W;
+  const go=()=>{
+    let rows=range(n).map(r=>`<div class="prow"><span class="paren">(</span>${range(m).map(c=>tile(b,`p${r}_${c}`,COLS[r%5])).join('')}<span class="paren">)</span><span class="ptag">copy ${r+1}</span></div>`).join('');
+    st.innerHTML=`<div class="grp"><div class="pstack">${rows}</div><div class="lbl" id="po-lbl">${plural(n,'copy').replace('copys','copies')} of ${b}<sup>${m}</sup></div></div>`;
+  };
+  anim?flip(st,go):go();
+  if(W.on)countPower();
+  $('#po-go').textContent=W.on?'Hide count':'Count the factors';
+  F('#po-f1',`(${b}^{${m}})^{${n}} = ${Array(n).fill(`${b}^{${m}}`).join('\\cdot ')}`);
+  F('#po-f2',W.on?`= ${b}^{${Array(n).fill(m).join('+')}} = ${b}^{${m}\\cdot ${n}} = ${b}^{${m*n}}`+(isNum(b)&&m*n<=20?` = ${fmt(pow(b,m*n))}`:''):'');
+}
+function countPower(){
+  const {m,n}=W;
+  $$('#po-stage .tile').forEach((t,i)=>{t.style.setProperty('--dl',(reduced?0:i*70)+'ms');t.dataset.i=i+1});
+  $('#po-lbl').textContent=`${n} rows × ${m} per row = ${m*n} factors`;
+}
+
+/* ---------- Power of a product ---------- */
+const R={n:3,on:false};
+function rProdPow(anim){
+  const st=$('#pp-stage'),{n}=R;
+  const go=()=>{
+    if(!R.on)st.innerHTML=range(n).map(i=>`<div class="grp" style="flex-direction:row;gap:6px;padding:8px 10px"><span class="paren" style="font-size:42px">(</span>${tile('x','x'+i,'--a')}${tile('y','y'+i,'--b')}<span class="paren" style="font-size:42px">)</span></div>`).join('');
+    else st.innerHTML=`<div class="grp"><div class="row">${range(n).map(i=>tile('x','x'+i,'--a')).join('')}</div><div class="lbl">${plural(n,'factor')} of x</div></div><span class="op">·</span><div class="grp"><div class="row">${range(n).map(i=>tile('y','y'+i,'--b')).join('')}</div><div class="lbl">${plural(n,'factor')} of y</div></div>`;
+  };
+  anim?flip(st,go):go();
+  $('#pp-go').textContent=R.on?'Undo':'Regroup';
+  F('#pp-f1',`(xy)^{${n}} = ${Array(n).fill('(x\\,y)').join('')}`);
+  F('#pp-f2',R.on?`= (${rep('x',n)})(${rep('y',n)}) = x^{${n}}\\,y^{${n}}`:'');
+}
+
+/* ---------- Power of a quotient ---------- */
+const S={n:3,on:false};
+function rQuotPow(anim){
+  const st=$('#qp-stage'),{n}=S;
+  const go=()=>{
+    if(!S.on)st.innerHTML=range(n).map(i=>(i?'<span class="op">·</span>':'')+`<div class="frac">${tile('x','x'+i,'--a')}<div class="fbar"></div>${tile('y','y'+i,'--b')}</div>`).join('');
+    else st.innerHTML=`<div class="frac"><div class="row">${range(n).map(i=>tile('x','x'+i,'--a')).join('')}</div><div class="fbar"></div><div class="row">${range(n).map(i=>tile('y','y'+i,'--b')).join('')}</div></div>`;
+  };
+  anim?flip(st,go):go();
+  $('#qp-go').textContent=S.on?'Undo':'Multiply the fractions';
+  F('#qp-f1',`\\left(\\dfrac{x}{y}\\right)^{${n}} = ${Array(n).fill('\\dfrac{x}{y}').join('\\cdot ')}`);
+  F('#qp-f2',S.on?`= \\dfrac{${rep('x',n)}}{${rep('y',n)}} = \\dfrac{x^{${n}}}{y^{${n}}}`:'');
+}
+
+/* ---------- Zero & negative ---------- */
+const Z={low:1,TOP:4,MIN:-3};
+function rZero(anim){
+  const b=BASE,st=$('#zn-stage');
+  const go=()=>{
+    let h='';
+    for(let e=Z.TOP;e>=Z.low;e--){
+      if(e<Z.TOP)h+=`<div class="zstep" data-k="s${e}">↓ ÷ ${b}</div>`;
+      const cls=e===0?'zero':e<0?'neg':'';
+      const exp=e>0?rep(b,e):e===0?'1':`\\dfrac{1}{${rep(b,-e)}}`;
+      let val='—',w=0;
+      if(isNum(b)){val=e>=0?fmt(pow(b,e)):`\\dfrac{1}{${fmt(pow(b,-e))}}`;w=100*Math.pow(+b,e-Z.TOP)}
+      h+=`<div class="zrow ${cls}" data-k="r${e}"><span data-t="${b}^{${e}}"></span><span data-t="${exp}"></span><span class="zv" data-t="${val}"></span><div class="zbar"${isNum(b)?'':' hidden'}><i style="width:${w}%"></i></div></div>`;
+    }
+    st.innerHTML=h;
+    st.querySelectorAll('[data-t]').forEach(el=>T(el,el.dataset.t));
+  };
+  anim?flip(st,go):go();
+  $('#zn-b1').textContent=b;
+  $('#zn-down').disabled=Z.low<=Z.MIN;$('#zn-up').disabled=Z.low>=Z.TOP;
+  const e=Z.low;
+  F('#zn-f1',e>0?`${b}^{${e}} = ${isNum(b)?fmt(pow(b,e)):rep(b,e)}`
+    :e===0?`${b}^{1}\\div ${b} = 1 \\quad\\Longrightarrow\\quad ${b}^{0} = 1`
+    :`${b}^{${e+1}}\\div ${b} = ${b}^{${e}} = \\dfrac{1}{${b}^{${-e}}}`+(isNum(b)?` = \\dfrac{1}{${fmt(pow(b,-e))}}`:''));
+  if(anim&&!reduced){const last=st.querySelector(`[data-k="r${Z.low}"]`);last&&last.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+
+/* ---------- tabs + base ---------- */
+const RENDER={meaning:rMeaning,product:rProduct,quotient:rQuotient,power:rPower,prodpow:rProdPow,quotpow:rQuotPow,zeroneg:rZero};
+const USES_BASE={meaning:1,product:1,quotient:1,power:1,zeroneg:1};
+function showTab(id,scroll){
+  $$('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===id));
+  $$('.lab').forEach(s=>s.hidden=s.id!=='tab-'+id);
+  $('#basePick').style.visibility=USES_BASE[id]?'visible':'hidden';
+  RENDER[id](false);
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(scroll)$('.bar').scrollIntoView({behavior:reduced?'auto':'smooth'});
+}
+function setBase(b){
+  BASE=b;$$('#basePick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));
+  const cur=$('[role=tab][aria-selected=true]');if(cur)RENDER[cur.dataset.tab](false);
+}
+
+/* ---------- practice ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const BOX='\\boxed{\\,?\\,}';
+const GEN={
+  product(){const a=rnd(2,9),b=rnd(2,9);return{tex:`x^{${a}}\\cdot x^{${b}} = x^{${BOX}}`,ans:[['?',a+b]],why:`Same base, multiplying: add the exponents. ${a} + ${b} = ${a+b}.`,tab:'product'}},
+  quotient(){const a=rnd(3,12),b=rnd(1,11);return{tex:`\\dfrac{x^{${a}}}{x^{${b}}} = x^{${BOX}}`,ans:[['?',a-b]],why:`Same base, dividing: subtract the exponents. ${a} − ${b} = ${a-b}.`,tab:'quotient'}},
+  power(){const a=rnd(2,6),b=rnd(2,5);return{tex:`\\left(x^{${a}}\\right)^{${b}} = x^{${BOX}}`,ans:[['?',a*b]],why:`Power of a power: multiply the exponents. ${a} × ${b} = ${a*b}.`,tab:'power'}},
+  prodpow(){const a=rnd(1,5),b=rnd(2,5),c=rnd(2,4);return{tex:`\\left(x^{${a}}y^{${b}}\\right)^{${c}} = x^{\\boxed{A}}\\,y^{\\boxed{B}}`,ans:[['A',a*c],['B',b*c]],why:`The outside exponent goes to each factor: x gets ${a} × ${c} = ${a*c}, y gets ${b} × ${c} = ${b*c}.`,tab:'prodpow'}},
+  quotpow(){const a=rnd(1,4),b=rnd(1,4),c=rnd(2,4);return{tex:`\\left(\\dfrac{x^{${a}}}{y^{${b}}}\\right)^{${c}} = \\dfrac{x^{\\boxed{A}}}{y^{\\boxed{B}}}`,ans:[['A',a*c],['B',b*c]],why:`The outside exponent goes to top and bottom: ${a} × ${c} = ${a*c} and ${b} × ${c} = ${b*c}.`,tab:'quotpow'}},
+  zeroneg(){const b=pick([2,3,4,5,10]);
+    if(Math.random()<.3){const k=pick([7,12,'x','\\tfrac{3}{4}']);return{tex:`${k}^{0} = ${BOX}`,ans:[['?',1]],why:'Any nonzero base raised to the 0 power equals 1.',tab:'zeroneg'}}
+    const n=rnd(1,b===10?3:4);return{tex:`${b}^{-${n}} = \\dfrac{1}{${BOX}}`,ans:[['?',b**n]],why:`A negative exponent means reciprocal: ${b}^−${n} = 1 / ${b}^${n} = 1 / ${b**n}.`,tab:'zeroneg'}},
+  mixed(){const a=rnd(2,7),b=rnd(2,7),c=rnd(2,12);return{tex:`\\dfrac{x^{${a}}\\cdot x^{${b}}}{x^{${c}}} = x^{${BOX}}`,ans:[['?',a+b-c]],why:`Top: ${a} + ${b} = ${a+b}. Then divide: ${a+b} − ${c} = ${a+b-c}.`,tab:'product'}}
+};
+const Pr={cur:null,right:0,tries:0,streak:0,answered:false};
+function newProblem(focus){
+  const k=$('#q-kind').value,kind=k==='all'?pick(Object.keys(GEN)):k;
+  Pr.cur=GEN[kind]();Pr.answered=false;
+  T($('#q-tex'),Pr.cur.tex,true);
+  $('#q-form').innerHTML=Pr.cur.ans.map(([l],i)=>`<label>${l==='?'?'?':l} =<input type="text" inputmode="numeric" data-i="${i}" aria-label="value of ${l}"></label>`).join('');
+  $('#q-fb').className='fb';$('#q-fb').textContent='';
+  if(focus){const f=$('#q-form input');f&&f.focus({preventScroll:true})}
+}
+function check(e){
+  e.preventDefault();if(!Pr.cur)return;
+  const ins=$$('#q-form input');
+  if(ins.some(i=>i.value.trim()==='')){$('#q-fb').className='fb';$('#q-fb').textContent='Fill in every box first.';return}
+  const ok=ins.every(i=>Number(i.value.trim().replace('−','-'))===Pr.cur.ans[+i.dataset.i][1]);
+  if(!Pr.answered){Pr.tries++;if(ok){Pr.right++;Pr.streak++}else Pr.streak=0;Pr.answered=true}
+  $('#q-score').textContent=`${Pr.right} / ${Pr.tries}`;$('#q-streak').textContent=Pr.streak;
+  const fb=$('#q-fb');fb.className='fb '+(ok?'good':'bad');
+  fb.innerHTML=(ok?'<b>Correct!</b> ':'<b>Not quite.</b> ')+Pr.cur.why+(ok?' Press “New problem” for another.':'');
+}
+
+/* ---------- init ---------- */
+document.addEventListener('DOMContentLoaded',()=>{
+  $$('[data-tex]').forEach(el=>T(el,el.dataset.tex));
+  bindRange('me-n',M,'n',()=>rMeaning(true));
+  bindRange('pr-m',P,'m',()=>rProduct(true));bindRange('pr-n',P,'n',()=>rProduct(true));
+  $('#pr-go').onclick=()=>{P.on=!P.on;rProduct(true)};
+  bindRange('qu-m',Q,'m',rQuotient);bindRange('qu-n',Q,'n',rQuotient);
+  $('#qu-go').onclick=cancelQuotient;$('#qu-reset').onclick=rQuotient;
+  bindRange('po-m',W,'m',()=>rPower(true));bindRange('po-n',W,'n',()=>rPower(true));
+  $('#po-go').onclick=()=>{W.on=!W.on;rPower(false)};
+  bindRange('pp-n',R,'n',()=>rProdPow(true));$('#pp-go').onclick=()=>{R.on=!R.on;rProdPow(true)};
+  bindRange('qp-n',S,'n',()=>rQuotPow(true));$('#qp-go').onclick=()=>{S.on=!S.on;rQuotPow(true)};
+  $('#zn-down').onclick=()=>{if(Z.low>Z.MIN){Z.low--;rZero(true)}};
+  $('#zn-up').onclick=()=>{if(Z.low<Z.TOP){Z.low++;rZero(true)}};
+  $('#zn-all').onclick=()=>{Z.low=Z.MIN;rZero(true)};
+  $$('[role=tab]').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+  $$('[data-goto]').forEach(t=>t.onclick=()=>showTab(t.dataset.goto,true));
+  $$('#basePick button').forEach(x=>x.onclick=()=>setBase(x.dataset.b));
+  $('#q-form').addEventListener('submit',check);
+  $('#q-new').onclick=()=>newProblem(true);
+  $('#q-hint').onclick=()=>Pr.cur&&showTab(Pr.cur.tab,true);
+  $('#q-kind').onchange=()=>newProblem(true);
+  setBase('2');
+  const h=location.hash.slice(1);showTab(RENDER[h]?h:'meaning');
+  newProblem();
+});
+</script>
+</body>
+</html>
