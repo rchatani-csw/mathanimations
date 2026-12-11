@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivatives of sin and cos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141b2b,#e8ecf5);--soft:light-dark(#566079,#a2abc2);
+--line:light-dark(#dde2ee,#273049);--grid:light-dark(#eef1f7,#1b2336);--panel:light-dark(#f3f5fa,#161d2d);
+--f:light-dark(#1f5fa8,#6aa8ff);--tan:light-dark(#d1452b,#ff8a6b);--d:light-dark(#178a5a,#4fd39a);
+--crit:light-dark(#b07200,#f5c04a);--sec:light-dark(#7a3fc4,#b98bff);
+--up:light-dark(rgba(23,138,90,.07),rgba(79,211,154,.07));--down:light-dark(rgba(209,69,43,.07),rgba(255,138,107,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,40px) max(4vw,16px)}
+.band.alt{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--f);margin:0 0 6px}
+h1{font:700 clamp(28px,4.2vw,44px)/1.08 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 22px/1.2 Outfit,sans-serif;margin:0 0 8px}
+h3{font:700 18px/1.25 Outfit,sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);max-width:780px;margin:0;font-size:17px}
+p{margin:.5em 0}
+button{font:600 15px Inter,sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px}
+.seg{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--soft)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;margin-top:18px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.graphs{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.gtitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px 0;font:700 16px Outfit,sans-serif;flex-wrap:wrap}
+.gtitle small{font:500 13px Inter,sans-serif;color:var(--soft)}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}
+canvas.dragging{cursor:grabbing}
+#cf{height:clamp(230px,34vw,320px)}#cd{height:clamp(190px,27vw,250px)}
+.sep{border-top:1px solid var(--line)}
+.slider{padding:10px 14px 14px;display:flex;gap:12px;align-items:center;border-top:1px solid var(--line)}
+.slider label{font-weight:600;font-size:14px;color:var(--soft);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--f)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:14px}
+.read{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-variant-numeric:tabular-nums;font-size:15px}
+.read dt{color:var(--soft);font-weight:600}.read dd{margin:0;font-weight:700;text-align:right}
+.chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.msg{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14.5px;min-height:88px}
+.msg.crit{border-color:var(--crit);box-shadow:0 0 0 2px color-mix(in srgb,var(--crit) 35%,transparent)}
+.msg b{color:var(--ink)}
+.checks{display:grid;gap:8px;font-size:14.5px}
+.checks label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--f)}
+.checks input[type=range]{width:100%;height:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{flex:1 1 auto;font-size:14px;min-height:38px;padding:0 12px}
+#hrow{margin-top:8px;font-size:14px;color:var(--soft)}
+#hrow[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.card p{color:var(--soft);font-size:15.5px}.card p b{color:var(--ink)}
+.tex{margin:10px 0;overflow-x:auto;overflow-y:hidden}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin-top:8px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--soft);font-weight:600;font-size:13.5px}
+tr.cp td{background:color-mix(in srgb,var(--crit) 14%,transparent)}
+.tablewrap{overflow-x:auto}
+</style>
+
+<body>
+<header class="band">
+  <div class="wrap">
+    <p class="kicker">Calculus · Derivatives of trig functions</p>
+    <h1>Why is the slope of sin x equal to cos x?</h1>
+    <p class="lead">Drag the point along the curve. The red line is the tangent; its slope is plotted underneath as a green dot. Sweep the whole graph and the dots draw the derivative for you. Gold points are the <b>critical points</b>, where the tangent is flat.</p>
+    <div class="top">
+      <div class="seg" role="group" aria-label="Choose function">Function:
+        <button id="bSin" aria-pressed="true">f(x) = sin x</button>
+        <button id="bCos" aria-pressed="false">f(x) = cos x</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band alt">
+  <div class="wrap layout">
+    <section class="graphs" aria-label="Interactive graphs">
+      <div class="gtitle"><span><span class="chip" style="background:var(--f)"></span><span id="tTop">f(x) = sin x</span> with tangent line</span><small>drag the point · it snaps to critical points</small></div>
+      <canvas id="cf" tabindex="0" aria-label="Graph of f with draggable point. Use arrow keys to move."></canvas>
+      <div class="sep"></div>
+      <div class="gtitle"><span><span class="chip" style="background:var(--d)"></span>Slope of the tangent at each x</span><small id="tBot">each dot = one measured slope</small></div>
+      <canvas id="cd" tabindex="-1" aria-hidden="true"></canvas>
+      <div class="slider"><label for="xs">Move x</label><input id="xs" type="range" min="-6.2832" max="6.2832" step="0.001" value="0.6"></div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h3>At the point</h3>
+        <dl class="read">
+          <dt>x</dt><dd id="rx">–</dd>
+          <dt><span class="chip" style="background:var(--f)"></span><span id="rfName">sin x</span></dt><dd id="rf">–</dd>
+          <dt><span class="chip" style="background:var(--tan)"></span>tangent slope</dt><dd id="rm">–</dd>
+          <dt id="rdName" hidden></dt><dd id="rd" hidden></dd>
+        </dl>
+        <div class="msg" id="msg" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="checks">
+          <label><input type="checkbox" id="kTrace" checked> Trace slopes as I move</label>
+          <label><input type="checkbox" id="kTri" checked> Show rise / run triangle</label>
+          <label><input type="checkbox" id="kShade" checked> Shade increasing / decreasing</label>
+          <label><input type="checkbox" id="kSnap" checked> Snap to critical points</label>
+          <label><input type="checkbox" id="kSec"> Show a secant line (slope by limit)</label>
+          <div id="hrow" hidden><label for="hs" style="display:block">h = <b id="hv">0.80</b> &nbsp;secant slope = <b id="sv">–</b></label><input id="hs" type="range" min="0.01" max="2" step="0.01" value="0.8"></div>
+          <label><input type="checkbox" id="kReveal"> <b>Reveal the derivative curve</b></label>
+        </div>
+        <div class="btns">
+          <button id="bPlay">▶ Sweep</button>
+          <button id="bPrev">◀ Critical pt</button>
+          <button id="bNext">Critical pt ▶</button>
+          <button id="bClear">Clear trace</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Making sense of what you see</h2>
+    <p class="lead">Measured slopes at the key angles, read straight off the tangent line. Gold cells are the critical points, where the slope is 0.</p>
+    <div class="tablewrap"><table id="tbl"></table></div>
+    <div class="cards">
+      <div class="card">
+        <h3>1 · Read the slope, see the pattern</h3>
+        <p>At <b>x = 0</b>, sin x climbs as steeply as it ever does: slope 1. At the peak <b>x = π/2</b> the tangent is flat: slope 0. At <b>x = π</b> it falls with slope −1. Those values 1, 0, −1, 0, 1 are exactly cos x.</p>
+        <div class="tex" data-tex="\frac{d}{dx}\sin x = \cos x"></div>
+      </div>
+      <div class="card">
+        <h3>2 · Critical points ↔ zeros of the derivative</h3>
+        <p>Every peak and trough of f has a <b>horizontal tangent</b>, so f′ = 0 there. Follow the gold dashed lines down: each critical point lands on a place where the derivative crosses zero. At a max f′ goes + to −; at a min it goes − to +.</p>
+        <div class="tex" data-tex="f'(c)=0 \iff \text{horizontal tangent at } c"></div>
+      </div>
+      <div class="card">
+        <h3>3 · cos is just sin, shifted</h3>
+        <p>The cos graph is the sin graph slid <b>left by π/2</b>. Sliding a graph slides its slopes too, so the slope graph of cos is cos slid left by π/2, which is <b>−sin x</b>. Switch to cos above and watch: the slope dots start at 0 and go <b>down</b>.</p>
+        <div class="tex" data-tex="\frac{d}{dx}\cos x=\frac{d}{dx}\sin\!\left(x+\tfrac{\pi}{2}\right)=\cos\!\left(x+\tfrac{\pi}{2}\right)=-\sin x"></div>
+      </div>
+      <div class="card">
+        <h3>4 · The limit behind it</h3>
+        <p>Turn on the secant and shrink <b>h</b>. The secant slope approaches the tangent slope. Algebraically, using the sum formula and the two famous limits:</p>
+        <div class="tex" data-tex="\lim_{h\to0}\frac{\sin(x+h)-\sin x}{h}=\sin x\cdot\underbrace{\lim_{h\to0}\frac{\cos h-1}{h}}_{0}+\cos x\cdot\underbrace{\lim_{h\to0}\frac{\sin h}{h}}_{1}=\cos x"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<span id="probe" style="position:absolute;visibility:hidden"></span>
+
+<script>
+(() => {
+const PI = Math.PI, XMIN = -2*PI, XMAX = 2*PI, YMIN = -1.55, YMAX = 1.55;
+const FN = {
+  sin: {f: Math.sin, d: Math.cos, name: 'sin x', dname: 'cos x', crit0: PI/2},
+  cos: {f: Math.cos, d: x => -Math.sin(x), name: 'cos x', dname: '−sin x', crit0: 0}
+};
+const S = {fn: 'sin', x: 0.6, trace: [], snapped: null, playing: false, h: 0.8};
+const $ = id => document.getElementById(id);
+const cf = $('cf'), cd = $('cd'), xs = $('xs');
+const opt = id => $(id).checked;
+
+// ---- colors from CSS tokens (resolves light-dark) ----
+const probe = $('probe'); let C = {};
+function readColors(){
+  for (const k of ['ink','soft','line','grid','f','tan','d','crit','sec','up','down','bg']) {
+    probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color;
+  }
+}
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); draw(); });
+
+// ---- helpers ----
+const F = () => FN[S.fn];
+function crits(){
+  const out = [];
+  for (let k = -6; k <= 6; k++) { const x = F().crit0 + k*PI; if (x >= XMIN-1e-9 && x <= XMAX+1e-9) out.push({x, max: F().f(x) > 0}); }
+  return out;
+}
+function slope(x){ const h = 1e-5; return (F().f(x+h) - F().f(x-h)) / (2*h); } // measured numerically
+function piLabel(x){
+  const q = x / (PI/4), r = Math.round(q);
+  if (Math.abs(q - r) > 1e-6) return null;
+  if (r === 0) return '0';
+  const g = (a,b) => b ? g(b, a%b) : a, d = g(Math.abs(r), 4), n = r/d, den = 4/d;
+  const num = n === 1 ? 'π' : n === -1 ? '−π' : (n < 0 ? '−' : '') + Math.abs(n) + 'π';
+  return den === 1 ? num : num + '/' + den;
+}
+const fmt = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3).replace('-', '−');
+
+// ---- canvas plumbing ----
+const dims = {};
+function fit(c){
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr);
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  dims[c.id] = {w: r.width, h: r.height, ctx};
+}
+const pad = {l: 40, r: 14, t: 16, b: 28};
+const X = (c, x) => pad.l + (x - XMIN) / (XMAX - XMIN) * (dims[c.id].w - pad.l - pad.r);
+const Y = (c, y) => pad.t + (YMAX - y) / (YMAX - YMIN) * (dims[c.id].h - pad.t - pad.b);
+const invX = (c, px) => XMIN + (px - pad.l) / (dims[c.id].w - pad.l - pad.r) * (XMAX - XMIN);
+
+function frame(c, ylab){
+  const {ctx, w, h} = dims[c.id];
+  ctx.clearRect(0,0,w,h);
+  // shading by sign of derivative
+  if (opt('kShade')) {
+    const cs = crits().map(p => p.x), edges = [XMIN, ...cs.filter(x => x > XMIN && x < XMAX), XMAX];
+    for (let i = 0; i < edges.length-1; i++) {
+      const a = edges[i], b = edges[i+1], up = F().d((a+b)/2) > 0;
+      ctx.fillStyle = up ? C.up : C.down;
+      ctx.fillRect(X(c,a), pad.t, X(c,b)-X(c,a), h-pad.t-pad.b);
+    }
+  }
+  ctx.lineWidth = 1; ctx.strokeStyle = C.grid;
+  ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.soft;
+  for (let k = -4; k <= 4; k++) {
+    const x = k*PI/2, px = X(c,x);
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h-pad.b); ctx.stroke();
+    if (dims[c.id].w > 520 || k % 2 === 0) { ctx.textAlign = 'center'; ctx.fillText(piLabel(x), px, h-pad.b+17); }
+  }
+  for (const y of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(c,y)); ctx.lineTo(w-pad.r, Y(c,y)); ctx.stroke();
+  }
+  ctx.textAlign = 'right';
+  for (const y of [-1, 0, 1]) ctx.fillText(y === -1 ? '−1' : y, pad.l-8, Y(c,y)+4);
+  // axes
+  ctx.strokeStyle = C.soft; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, Y(c,0)); ctx.lineTo(w-pad.r, Y(c,0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(c,0), pad.t); ctx.lineTo(X(c,0), h-pad.b); ctx.stroke();
+  // critical-point guide lines
+  ctx.setLineDash([4,5]); ctx.strokeStyle = C.crit; ctx.lineWidth = 1.2; ctx.globalAlpha = .75;
+  for (const p of crits()) { ctx.beginPath(); ctx.moveTo(X(c,p.x), pad.t); ctx.lineTo(X(c,p.x), h-pad.b); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+function curve(c, fn, color, width, dash){
+  const {ctx, w} = dims[c.id];
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  for (let px = pad.l; px <= w-pad.r; px += 1.5) { const x = invX(c, px), py = Y(c, fn(x)); px === pad.l ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function clipLine(c, x0, y0, m, span){
+  const {ctx, w, h} = dims[c.id];
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, w-pad.l-pad.r, h-pad.t-pad.b); ctx.clip();
+  ctx.beginPath(); ctx.moveTo(X(c,x0-span), Y(c,y0-m*span)); ctx.lineTo(X(c,x0+span), Y(c,y0+m*span)); ctx.stroke();
+  ctx.restore();
+}
+function dot(ctx, x, y, r, fill, ring){
+  if (ring) { ctx.fillStyle = ring; ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(x,y,r+7,0,7); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.strokeStyle = C.bg; ctx.lineWidth = 2; ctx.stroke();
+}
+function label(ctx, text, x, y, color, align){
+  ctx.font = '600 13px Inter, sans-serif'; ctx.textAlign = align || 'left';
+  ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+// ---- draw ----
+function draw(){
+  const x0 = S.x, y0 = F().f(x0), m = slope(x0);
+  // TOP
+  frame(cf);
+  const t = dims.cf.ctx;
+  curve(cf, F().f, C.f, 3);
+  for (const p of crits()) {
+    const px = X(cf,p.x), py = Y(cf,F().f(p.x));
+    dot(t, px, py, 6, C.crit);
+    label(t, p.max ? 'max' : 'min', px, p.max ? py-13 : py+22, C.crit, 'center');
+  }
+  if (opt('kSec')) {
+    const hh = x0 + S.h <= XMAX ? S.h : -S.h, x1 = x0 + hh, y1 = F().f(x1), ms = (y1-y0)/hh;
+    t.strokeStyle = C.sec; t.lineWidth = 2; t.setLineDash([7,5]); clipLine(cf, x0, y0, ms, 2.4); t.setLineDash([]);
+    dot(t, X(cf,x1), Y(cf,y1), 5, C.sec);
+    $('sv').textContent = fmt(ms);
+  }
+  t.strokeStyle = C.tan; t.lineWidth = 2.5; clipLine(cf, x0, y0, m, 1.9);
+  if (opt('kTri')) {
+    const run = x0 + 1 <= XMAX - .05 ? 1 : -1, xa = x0 + run, ya = y0, yb = y0 + m*run;
+    t.strokeStyle = C.tan; t.lineWidth = 1.5; t.setLineDash([3,3]);
+    t.beginPath(); t.moveTo(X(cf,x0),Y(cf,y0)); t.lineTo(X(cf,xa),Y(cf,ya)); t.lineTo(X(cf,xa),Y(cf,yb)); t.stroke(); t.setLineDash([]);
+    label(t, 'run 1', (X(cf,x0)+X(cf,xa))/2, Y(cf,ya) + (m*run > -1e-3 ? 16 : -7), C.tan, 'center');
+    if (Math.abs(m) > .04) label(t, 'rise ' + fmt(m*run), X(cf,xa) + (run > 0 ? 6 : -6), (Y(cf,ya)+Y(cf,yb))/2 + 4, C.tan, run > 0 ? 'left' : 'right');
+  }
+  // vertical connector
+  t.strokeStyle = C.soft; t.lineWidth = 1; t.setLineDash([2,4]);
+  t.beginPath(); t.moveTo(X(cf,x0), Y(cf,y0)); t.lineTo(X(cf,x0), dims.cf.h); t.stroke(); t.setLineDash([]);
+  dot(t, X(cf,x0), Y(cf,y0), 9, C.f, S.snapped ? C.crit : C.f);
+
+  // BOTTOM
+  frame(cd);
+  const b = dims.cd.ctx;
+  for (const p of crits()) dot(b, X(cd,p.x), Y(cd,0), 4.5, C.crit);
+  if (opt('kReveal')) {
+    curve(cd, F().d, C.d, 2.5, [8,6]);
+    label(b, 'f′(x) = ' + F().dname, dims.cd.w - pad.r - 6, pad.t + 14, C.d, 'right');
+  }
+  b.fillStyle = C.d;
+  for (const p of S.trace) { b.beginPath(); b.arc(X(cd,p.x), Y(cd,p.m), 2.6, 0, 7); b.fill(); }
+  b.strokeStyle = C.soft; b.lineWidth = 1; b.setLineDash([2,4]);
+  b.beginPath(); b.moveTo(X(cd,x0), 0); b.lineTo(X(cd,x0), Y(cd,m)); b.stroke(); b.setLineDash([]);
+  dot(b, X(cd,x0), Y(cd,m), 8, C.d, S.snapped ? C.crit : null);
+  const lx = X(cd,x0), rightSide = lx < dims.cd.w - 130;
+  label(b, 'slope ' + fmt(m), lx + (rightSide ? 14 : -14), Y(cd,m) + (m > 1.1 ? 18 : -10), C.d, rightSide ? 'left' : 'right');
+}
+
+// ---- readouts ----
+function readout(){
+  const x0 = S.x, y0 = F().f(x0), m = slope(x0), pl = piLabel(x0);
+  $('rx').textContent = (pl ? pl + '  ≈ ' : '') + fmt(x0);
+  $('rf').textContent = fmt(y0);
+  $('rm').textContent = fmt(m);
+  const rev = opt('kReveal');
+  $('rdName').hidden = $('rd').hidden = !rev;
+  $('rdName').innerHTML = '<span class="chip" style="background:var(--d)"></span>' + F().dname;
+  $('rd').textContent = fmt(F().d(x0)) + (Math.abs(F().d(x0) - m) < 1e-4 ? '  ✓' : '');
+  const msg = $('msg'), fname = F().name;
+  msg.classList.toggle('crit', !!S.snapped);
+  if (S.snapped) {
+    const mx = S.snapped.max;
+    msg.innerHTML = `<b>Critical point at x = ${piLabel(S.snapped.x)}.</b> The tangent is horizontal, so the slope is <b>0</b>. This is a local <b>${mx ? 'maximum' : 'minimum'}</b> of ${fname}: the slope changes from ${mx ? '+ to −' : '− to +'}, so the derivative graph crosses zero going ${mx ? 'down' : 'up'}.`;
+  } else if (Math.abs(m) > 0.985) {
+    msg.innerHTML = `${fname} is ${m > 0 ? 'rising' : 'falling'} as steeply as it ever gets: slope ≈ <b>${m > 0 ? '1' : '−1'}</b>. This is where ${fname} crosses the axis, and where the derivative reaches its ${m > 0 ? 'maximum' : 'minimum'}.`;
+  } else {
+    const up = m > 0;
+    msg.innerHTML = `${fname} is <b>${up ? 'increasing' : 'decreasing'}</b> here, so the tangent slope is <b>${up ? 'positive' : 'negative'}</b> (${fmt(m)}) and the green dot is ${up ? 'above' : 'below'} the axis.`;
+  }
+}
+
+// ---- state changes ----
+function setX(x, track = true){
+  x = Math.max(XMIN, Math.min(XMAX, x));
+  S.snapped = null;
+  if (opt('kSnap')) {
+    for (const p of crits()) {
+      const tol = (XMAX-XMIN) * 12 / (dims.cf.w - pad.l - pad.r); // ~12px
+      if (Math.abs(x - p.x) < tol) { x = p.x; S.snapped = p; break; }
+    }
+  } else for (const p of crits()) if (Math.abs(x - p.x) < 1e-9) S.snapped = p;
+  S.x = x; xs.value = x;
+  if (track && opt('kTrace')) { S.trace.push({x, m: slope(x)}); if (S.trace.length > 5000) S.trace.shift(); }
+  draw(); readout();
+}
+function setFn(name){
+  S.fn = name; S.trace = []; stop();
+  $('bSin').setAttribute('aria-pressed', name === 'sin'); $('bCos').setAttribute('aria-pressed', name === 'cos');
+  $('tTop').textContent = 'f(x) = ' + F().name; $('rfName').textContent = F().name;
+  document.querySelector('h1').textContent = name === 'sin' ? 'Why is the slope of sin x equal to cos x?' : 'Why is the slope of cos x equal to −sin x?';
+  buildTable(); setX(S.x, false);
+}
+function jump(dir){
+  const cs = crits().map(p => p.x);
+  const t = dir > 0 ? cs.find(c => c > S.x + 1e-6) : [...cs].reverse().find(c => c < S.x - 1e-6);
+  if (t !== undefined) { stop(); animateTo(t); }
+}
+let anim = null;
+function animateTo(target){
+  const from = S.x, t0 = performance.now(), dur = 600;
+  cancelAnimationFrame(anim);
+  const step = now => {
+    const k = Math.min(1, (now - t0)/dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
+    const snapWas = $('kSnap').checked; $('kSnap').checked = false;
+    setX(from + (target-from)*e);
+    $('kSnap').checked = snapWas;
+    if (k < 1) anim = requestAnimationFrame(step); else setX(target);
+  };
+  anim = requestAnimationFrame(step);
+}
+function stop(){ S.playing = false; cancelAnimationFrame(anim); $('bPlay').textContent = '▶ Sweep'; }
+function play(){
+  if (S.playing) return stop();
+  S.playing = true; $('bPlay').textContent = '❚❚ Pause';
+  if (S.x >= XMAX - 1e-3) setX(XMIN);
+  let last = performance.now();
+  const step = now => {
+    if (!S.playing) return;
+    const dt = Math.min(50, now - last); last = now;
+    const snapWas = $('kSnap').checked; $('kSnap').checked = false;
+    setX(S.x + dt * (XMAX-XMIN) / 9000);
+    $('kSnap').checked = snapWas;
+    if (S.x >= XMAX) return stop();
+    anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+// ---- table ----
+function buildTable(){
+  const xsT = [0, PI/4, PI/2, 3*PI/4, PI, 5*PI/4, 3*PI/2, 7*PI/4, 2*PI];
+  const isCrit = x => crits().some(p => Math.abs(p.x - x) < 1e-9);
+  let html = `<tr><th>x</th>${xsT.map(x => `<th>${piLabel(x)}</th>`).join('')}</tr>`;
+  html += `<tr><th>${F().name}</th>${xsT.map(x => `<td>${fmt(F().f(x))}</td>`).join('')}</tr>`;
+  html += `<tr><th>tangent slope</th>${xsT.map(x => `<td style="${isCrit(x) ? 'background:color-mix(in srgb,var(--crit) 20%,transparent);font-weight:700' : ''}">${fmt(slope(x))}</td>`).join('')}</tr>`;
+  html += `<tr><th>${F().dname}</th>${xsT.map(x => `<td>${fmt(F().d(x))}</td>`).join('')}</tr>`;
+  $('tbl').innerHTML = html;
+}
+
+// ---- input ----
+for (const c of [cf, cd]) {
+  c.addEventListener('pointerdown', e => {
+    stop(); c.setPointerCapture(e.pointerId); c.classList.add('dragging');
+    setX(invX(c, e.offsetX));
+  });
+  c.addEventListener('pointermove', e => { if (c.hasPointerCapture(e.pointerId)) setX(invX(c, e.offsetX)); });
+  const end = e => { c.classList.remove('dragging'); if (c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId); };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+cf.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault(); stop();
+    const snapWas = $('kSnap').checked; $('kSnap').checked = false;
+    setX(S.x + (e.key === 'ArrowRight' ? 1 : -1) * PI/48);
+    $('kSnap').checked = snapWas;
+  }
+});
+xs.addEventListener('input', () => { stop(); setX(+xs.value); });
+$('bSin').onclick = () => setFn('sin'); $('bCos').onclick = () => setFn('cos');
+$('bPlay').onclick = play; $('bNext').onclick = () => jump(1); $('bPrev').onclick = () => jump(-1);
+$('bClear').onclick = () => { S.trace = []; draw(); };
+for (const id of ['kTri','kShade','kReveal','kSnap','kTrace']) $(id).addEventListener('change', () => { draw(); readout(); });
+$('kSec').addEventListener('change', () => { $('hrow').hidden = !opt('kSec'); draw(); });
+$('hs').addEventListener('input', () => { S.h = +$('hs').value; $('hv').textContent = S.h.toFixed(2); draw(); });
+
+new ResizeObserver(() => { fit(cf); fit(cd); draw(); }).observe(cf.parentElement);
+fit(cf); fit(cd); buildTable(); setX(S.x, false);
+
+window.addEventListener('load', () => {
+  if (window.katex) document.querySelectorAll('[data-tex]').forEach(el => katex.render(el.dataset.tex, el, {displayMode: true, throwOnError: false}));
+});
+})();
+</script>
+</body>
+</html>
