@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70;
+    --accent: #2f5bd3; --line: #e4e0d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16171a; --card: #202227; --ink: #ececef; --muted: #9a9aa3; --accent: #7d9bff; --line: #2e3036; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  input[type=search] {
+    width: 100%; padding: 12px 14px; font: inherit; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--card); color: var(--ink); margin-bottom: 24px;
+  }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .item a.main {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px 18px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; text-decoration: none; color: var(--ink); font-weight: 500;
+    transition: border-color .15s, transform .15s;
+  }
+  .item a.main:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .item a.main span.arrow { color: var(--accent); }
+  .subs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 4px 0 18px; }
+  .subs a {
+    font-size: .9rem; color: var(--accent); text-decoration: none; padding: 4px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+  }
+  .subs a:hover { border-color: var(--accent); }
+  .empty { color: var(--muted); display: none; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Math Animations</h1>
+  <p class="sub">Interactive lessons, demos and worked solutions.</p>
+  <input type="search" id="q" placeholder="Search pages…" aria-label="Search pages">
+  <ul id="list"></ul>
+  <p class="empty" id="empty">No pages match that search.</p>
+  <footer>New pages added to the repository show up here automatically.</footer>
+</main>
+<script>
+// Known pages (shown instantly; the list below also refreshes itself from GitHub)
+const KNOWN = {
+  "boat-current.html": "Boat and Current",
+  "derivatives-of-sin-cos/": "Derivatives of sin and cos",
+  "fund-calc-quiz1/": "Calculus Quiz 1",
+  "fund-calc-quiz1/q1.html": "Parallel Tangents",
+  "laws-of-exponents/": "Laws of Exponents",
+  "particle-collision-demo/": "Particle Collision Demo"
+};
+const REPO = "rchatani-csw/mathanimations", BRANCH = "main";
+
+function prettify(path) {
+  return path.replace(/\/$/, "").split("/").pop().replace(/\.html$/, "")
+    .replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// Turn a flat list of paths into top-level entries with sub-pages
+function group(paths, titles) {
+  const top = {};
+  for (const p of paths) {
+    const parts = p.split("/");
+    if (parts.length === 1) { top[p] = top[p] || { href: p, subs: [] }; continue; }
+    const folder = parts[0] + "/";
+    top[folder] = top[folder] || { href: folder, subs: [] };
+    if (!/\/$/.test(p)) top[folder].subs.push(p);
+  }
+  return Object.values(top)
+    .map(e => ({ ...e, title: titles[e.href] || prettify(e.href),
+      subs: e.subs.sort().map(s => ({ href: s, title: titles[s] || prettify(s) })) }))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+function render(entries) {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  for (const e of entries) {
+    const li = document.createElement("li");
+    li.className = "item";
+    li.dataset.text = (e.title + " " + e.subs.map(s => s.title).join(" ")).toLowerCase();
+    li.innerHTML = `<a class="main" href="${e.href}"><span></span><span class="arrow">→</span></a>`;
+    li.querySelector("span").textContent = e.title;
+    if (e.subs.length) {
+      const d = document.createElement("div");
+      d.className = "subs";
+      for (const s of e.subs) {
+        const a = document.createElement("a");
+        a.href = s.href; a.textContent = s.title;
+        d.appendChild(a);
+      }
+      li.appendChild(d);
+    }
+    list.appendChild(li);
+  }
+  filter();
+}
+
+function filter() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll("#list .item").forEach(li => {
+    const ok = !q || li.dataset.text.includes(q);
+    li.style.display = ok ? "" : "none";
+    if (ok) shown++;
+  });
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+}
+document.getElementById("q").addEventListener("input", filter);
+
+render(group(Object.keys(KNOWN), KNOWN));
+
+// Refresh from GitHub so new pages appear without editing this file
+(async () => {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`);
+    if (!res.ok) return;
+    const tree = (await res.json()).tree || [];
+    const paths = tree.filter(t => t.type === "blob" && t.path.endsWith(".html") && t.path !== "index.html")
+      .map(t => t.path.replace(/(^|\/)index\.html$/, "$1"));
+    const titles = { ...KNOWN };
+    await Promise.all(paths.filter(p => !titles[p]).map(async p => {
+      try {
+        const html = await (await fetch(p)).text();
+        const m = html.match(/<title>([^<]*)<\/title>/i);
+        if (m && m[1].trim()) titles[p] = m[1].trim();
+      } catch (_) {}
+    }));
+    render(group(paths, titles));
+  } catch (_) { /* keep the built-in list */ }
+})();
+</script>
+</body>
+</html>
