@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization 2: The Shipping Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="opt.css">
+<body>
+<main class="band"><div class="wrap">
+<p class="kicker">Optimization · Problem 2</p>
+<h1>The Shipping Box</h1>
+<p class="prob">Squares of side x are cut from each corner of a 3 ft by 4 ft sheet of cardboard and the edges are folded up. Slide x and watch the volume change.</p>
+<div class="panes">
+  <div class="stage"><h3>Picture</h3><canvas id="scene" role="img" aria-label="Diagram that changes with the slider"></canvas></div>
+  <div class="stage"><h3>Volume vs. input</h3><canvas id="graph" role="img" aria-label="Graph of the output against the slider value"></canvas></div>
+</div>
+<section class="controls">
+  <div class="slider">
+    <label for="x">Cut size x <span id="inVal"></span></label>
+    <input type="range" id="x">
+    <div class="btns"><button class="primary" id="play">Play</button><button id="reset">Reset</button></div>
+  </div>
+  <div class="tiles">
+    <div class="tile out"><div class="lab">Volume</div><div class="val" id="outVal"></div><div class="meter" id="meter"><i></i></div></div>
+    <div class="tile best"><div class="lab">Maximum volume</div><div class="val" id="bestVal"></div></div>
+  </div>
+</section>
+<nav class="nav" aria-label="Problems"><a href="index.html">All problems</a><a href="p1.html">1 · Triangle</a><a href="p2.html" aria-current=page>2 · Box</a><a href="p3.html">3 · Pen</a><a href="p4.html">4 · Soccer field</a><a href="p5.html">5 · Spider-Man</a></nav>
+</div></main>
+<script src="opt.js"></script>
+<script>
+OPT.init({
+  min: 0, max: 1.5, step: 0.005, start: 0.25, xTick: 0.25,
+  f: x => x * (3 - 2 * x) * (4 - 2 * x),
+  goal: 'max', sweep: 7,
+  xAxis: 'cut size x (ft)', yAxis: 'volume (ft³)',
+  fmtIn: x => x.toFixed(3) + ' ft',
+  fmtOut: v => v.toFixed(3) + ' ft³',
+  draw(ctx, w, h, x, C, V) {
+    const L = 4 - 2 * x, W = 3 - 2 * x, H = x;
+    const wide = w > 420;
+    // ---- flat sheet (left) ----
+    const s = Math.min((w * 0.40) / 5.2, (h * 0.6) / 3);
+    const sx = w * 0.07 + (w * 0.40 - 4 * s) / 2, sy = h * 0.26;
+    OPT.label(ctx, 'Sheet', sx + 2 * s, sy - 30, C.soft, { size: 13 });
+    ctx.fillStyle = C.fillA; ctx.fillRect(sx, sy, 4 * s, 3 * s);
+    // corner cuts
+    ctx.fillStyle = C.panel; ctx.strokeStyle = C.b; ctx.lineWidth = 2;
+    const c = x * s;
+    [[sx, sy], [sx + 4 * s - c, sy], [sx, sy + 3 * s - c], [sx + 4 * s - c, sy + 3 * s - c]].forEach(([a, b]) => {
+      ctx.fillRect(a, b, c, c);
+      ctx.setLineDash([4, 3]); ctx.strokeRect(a, b, c, c); ctx.setLineDash([]);
+    });
+    // outline of remaining cross shape
+    ctx.strokeStyle = C.a; ctx.lineWidth = 2.5; ctx.beginPath();
+    ctx.moveTo(sx + c, sy); ctx.lineTo(sx + 4 * s - c, sy); ctx.lineTo(sx + 4 * s - c, sy + c); ctx.lineTo(sx + 4 * s, sy + c);
+    ctx.lineTo(sx + 4 * s, sy + 3 * s - c); ctx.lineTo(sx + 4 * s - c, sy + 3 * s - c); ctx.lineTo(sx + 4 * s - c, sy + 3 * s);
+    ctx.lineTo(sx + c, sy + 3 * s); ctx.lineTo(sx + c, sy + 3 * s - c); ctx.lineTo(sx, sy + 3 * s - c);
+    ctx.lineTo(sx, sy + c); ctx.lineTo(sx + c, sy + c); ctx.closePath(); ctx.stroke();
+    // fold lines
+    ctx.strokeStyle = C.soft; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.strokeRect(sx + c, sy + c, 4 * s - 2 * c, 3 * s - 2 * c); ctx.setLineDash([]);
+    OPT.label(ctx, '4 ft', sx + 2 * s, sy - 12, C.ink, { size: 13 });
+    OPT.label(ctx, '3 ft', sx - 8, sy + 1.5 * s, C.ink, { size: 13, align: 'right' });
+    if (c > 14) OPT.label(ctx, 'x', sx + c / 2, sy + c / 2, C.b, { size: 13, weight: 700 });
+    OPT.label(ctx, 'x = ' + x.toFixed(2) + ' ft', sx + 2 * s, sy + 3 * s + 22, C.b, { size: 14, weight: 700 });
+
+    // ---- folded box (right), same scale ----
+    const ang = Math.PI / 6, k = 0.45;
+    const dx = W * s * k * Math.cos(ang), dy = W * s * k * Math.sin(ang);
+    const bw = L * s + dx, bh = H * s + dy;
+    const bx = w * 0.52 + (w * 0.38 - bw) / 2, by = sy + 3 * s - (3 * s - bh) / 2; // bottom-left-front
+    const F = (u, v, d) => [bx + u * s + d * s * k * Math.cos(ang), by - v * s - d * s * k * Math.sin(ang)];
+    const poly = (pts, fill, stroke) => {
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+    };
+    OPT.label(ctx, 'Box', w * 0.71, sy - 30, C.soft, { size: 13 });
+    ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    if (H > 0.001 && L > 0.001 && W > 0.001) {
+      // inside: back wall and left wall visible through open top
+      poly([F(0, 0, W), F(L, 0, W), F(L, H, W), F(0, H, W)], C.grid, C.a);   // back wall
+      poly([F(0, 0, 0), F(0, 0, W), F(0, H, W), F(0, H, 0)], C.grid, C.a);   // left wall
+      poly([F(0, 0, 0), F(L, 0, 0), F(L, 0, W), F(0, 0, W)], C.fillA, C.a); // floor
+      poly([F(L, 0, 0), F(L, 0, W), F(L, H, W), F(L, H, 0)], C.fillA, C.a); // right wall
+      poly([F(0, 0, 0), F(L, 0, 0), F(L, H, 0), F(0, H, 0)], C.fillA, C.a); // front wall
+    } else {
+      ctx.strokeStyle = C.a; ctx.beginPath(); ctx.moveTo(...F(0, 0, 0)); ctx.lineTo(...F(L, 0, 0)); ctx.lineTo(...F(L, 0, W)); ctx.stroke();
+    }
+    // dimension labels
+    const fb = F(L / 2, 0, 0);
+    OPT.label(ctx, L.toFixed(2) + ' ft', fb[0], fb[1] + 16, C.ink, { size: 13, halo: C.panel });
+    const sd = F(L, 0, W / 2);
+    OPT.label(ctx, W.toFixed(2) + ' ft', Math.min(sd[0] + 8, w - 4), sd[1] + 12, C.ink, { size: 13, align: sd[0] + 52 > w ? 'right' : 'left', halo: C.panel });
+    const hl = F(0, H / 2, 0);
+    OPT.label(ctx, H.toFixed(2) + ' ft', hl[0] - 8, hl[1], C.ink, { size: 13, align: 'right', halo: C.panel });
+    OPT.label(ctx, 'V = ' + V.toFixed(3) + ' ft³', w * 0.71, sy + 3 * s + 22, C.a, { size: 14, weight: 700 });
+  }
+});
+
+</script>
+</body>
+</html>

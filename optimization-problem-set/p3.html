@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization 3: The Farmer's Pen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="opt.css">
+<body>
+<main class="band"><div class="wrap">
+<p class="kicker">Optimization · Problem 3</p>
+<h1>The Farmer's Pen</h1>
+<p class="prob">500 feet of fencing makes a rectangular pen with three parallel partitions. Slide x and watch the total area change.</p>
+<div class="panes">
+  <div class="stage"><h3>Picture</h3><canvas id="scene" role="img" aria-label="Diagram that changes with the slider"></canvas></div>
+  <div class="stage"><h3>Total area vs. input</h3><canvas id="graph" role="img" aria-label="Graph of the output against the slider value"></canvas></div>
+</div>
+<section class="controls">
+  <div class="slider">
+    <label for="x">Side x <span id="inVal"></span></label>
+    <input type="range" id="x">
+    <div class="btns"><button class="primary" id="play">Play</button><button id="reset">Reset</button></div>
+  </div>
+  <div class="tiles">
+    <div class="tile out"><div class="lab">Total area</div><div class="val" id="outVal"></div><div class="meter" id="meter"><i></i></div></div>
+    <div class="tile best"><div class="lab">Maximum area</div><div class="val" id="bestVal"></div></div>
+  </div>
+</section>
+<nav class="nav" aria-label="Problems"><a href="index.html">All problems</a><a href="p1.html">1 · Triangle</a><a href="p2.html">2 · Box</a><a href="p3.html" aria-current=page>3 · Pen</a><a href="p4.html">4 · Soccer field</a><a href="p5.html">5 · Spider-Man</a></nav>
+</div></main>
+<script src="opt.js"></script>
+<script>
+const FENCE = 500;
+const yOf = x => (FENCE - 5 * x) / 2;
+OPT.init({
+  min: 0, max: 100, step: 0.25, start: 20, xTick: 20,
+  f: x => x * yOf(x),
+  goal: 'max', sweep: 7,
+  xAxis: 'side x (ft)', yAxis: 'area (ft²)',
+  fmtIn: x => x.toFixed(2) + ' ft',
+  fmtOut: v => Math.round(v).toLocaleString() + ' ft²',
+  draw(ctx, w, h, x, C, A) {
+    const y = yOf(x);
+    const s = Math.min((w * 0.68) / 250, (h * 0.66) / 100);
+    const rw = y * s, rh = x * s;
+    const left = (w - rw) / 2 + w * 0.07, top = h * 0.16 + (h * 0.66 - rh) / 2;
+    ctx.fillStyle = C.fillC; ctx.fillRect(left, top, rw, rh);
+    ctx.strokeStyle = C.c; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.strokeRect(left, top, rw, rh);
+    for (let i = 1; i <= 3; i++) {
+      const px = left + rw * i / 4;
+      ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, top + rh); ctx.stroke();
+    }
+    OPT.label(ctx, 'y = ' + y.toFixed(1) + ' ft', left + rw / 2, top - 14, C.ink, { size: 14, weight: 700, halo: C.panel });
+    OPT.label(ctx, 'x = ' + x.toFixed(1) + ' ft', left - 8, top + rh / 2, C.ink, { size: 14, weight: 700, halo: C.panel, align: 'right' });
+    OPT.label(ctx, 'Area ' + Math.round(A).toLocaleString() + ' ft²', left + rw / 2, top + rh + 22, C.a, { size: 15, weight: 700, halo: C.panel });
+    OPT.label(ctx, 'Fencing used: 500 ft', w / 2, h - 14, C.soft, { size: 13 });
+  }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization 5: Spider-Man's Swing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="opt.css">
+<body>
+<main class="band"><div class="wrap">
+<p class="kicker">Optimization · Problem 5</p>
+<h1>Spider-Man's Swing</h1>
+<p class="prob">Swing on a 30 m web at 15 m/s, let go at angle θ, then fly straight across to the wall 50 m away at 9 m/s. Slide θ and watch the total time change.</p>
+<div class="panes">
+  <div class="stage"><h3>Picture</h3><canvas id="scene" role="img" aria-label="Diagram that changes with the slider"></canvas></div>
+  <div class="stage"><h3>Total time vs. input</h3><canvas id="graph" role="img" aria-label="Graph of the output against the slider value"></canvas></div>
+</div>
+<section class="controls">
+  <div class="slider">
+    <label for="x">Release angle θ <span id="inVal"></span></label>
+    <input type="range" id="x">
+    <div class="btns"><button class="primary" id="play">Play</button><button id="reset">Reset</button></div>
+  </div>
+  <div class="tiles">
+    <div class="tile out"><div class="lab">Total time</div><div class="val" id="outVal"></div><div class="meter" id="meter"><i></i></div></div>
+    <div class="tile best"><div class="lab">Minimum time</div><div class="val" id="bestVal"></div></div>
+  </div>
+</section>
+<nav class="nav" aria-label="Problems"><a href="index.html">All problems</a><a href="p1.html">1 · Triangle</a><a href="p2.html">2 · Box</a><a href="p3.html">3 · Pen</a><a href="p4.html">4 · Soccer field</a><a href="p5.html" aria-current=page>5 · Spider-Man</a></nav>
+</div></main>
+<script src="opt.js"></script>
+<script>
+const R = 30, WALL = 50, VS = 15, VF = 9;
+const rad = d => d * Math.PI / 180;
+OPT.init({
+  min: 0, max: 90, step: 0.25, start: 20, xTick: 15,
+  f: t => (R * rad(t)) / VS + (WALL - R * Math.sin(rad(t))) / VF,
+  goal: 'min', sweep: 7, yRange: [3, 6.5],
+  xAxis: 'release angle θ (degrees)', yAxis: 'total time (s)',
+  fmtIn: t => t.toFixed(2) + '°',
+  fmtOut: v => v.toFixed(3) + ' s',
+  draw(ctx, w, h, t, C, T) {
+    const s = Math.min((w * 0.84) / 60, (h * 0.72) / 34);
+    const ox = (w - 50 * s) / 2 + 2 * s, oy = h * 0.16;
+    const P = (mx, my) => [ox + mx * s, oy + my * s];   // metres: x right, y down from anchor
+    const th = rad(t);
+    // ledge + anchor
+    ctx.fillStyle = C.grid; ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+    ctx.fillRect(ox - 6 * s, oy - 10, 12 * s, 8); ctx.strokeRect(ox - 6 * s, oy - 10, 12 * s, 8);
+    OPT.label(ctx, 'Anchor O', ox, oy - 24, C.ink, { size: 13, weight: 700 });
+    // wall
+    const [wx] = P(WALL, 0);
+    ctx.fillStyle = C.grid; ctx.fillRect(wx, oy - 10, 12, R * s + 50); ctx.strokeRect(wx, oy - 10, 12, R * s + 50);
+    OPT.label(ctx, 'Wall', wx + 6, oy - 22, C.ink, { size: 13 });
+    // vertical reference
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = C.soft;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + R * s + 26); ctx.stroke(); ctx.setLineDash([]);
+    // full possible arc (faint)
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, R * s, 0, Math.PI / 2); ctx.stroke();
+    // swing arc (from straight down to θ)
+    ctx.strokeStyle = C.a; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(ox, oy, R * s, Math.PI / 2 - th, Math.PI / 2, false); ctx.stroke();
+    // web
+    const rel = P(R * Math.sin(th), R * Math.cos(th));
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(...rel); ctx.stroke();
+    // angle
+    const ar = Math.min(40, R * s * 0.3);
+    ctx.strokeStyle = C.e; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ox, oy, ar, Math.PI / 2 - th, Math.PI / 2); ctx.stroke();
+    OPT.label(ctx, t.toFixed(1) + '°', ox - 8, oy + ar + 4, C.e, { size: 13, weight: 700, align: 'right', halo: C.panel });
+    // fly path
+    ctx.strokeStyle = C.b; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    OPT.arrow(ctx, rel[0], rel[1], wx - 2, rel[1], C.b, 10); ctx.setLineDash([]);
+    // points
+    const st = P(0, R);
+    ctx.fillStyle = C.bg; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(st[0], st[1], 6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.a; ctx.strokeStyle = C.bg; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(rel[0], rel[1], 9, 0, 7); ctx.fill(); ctx.stroke();
+    OPT.label(ctx, 'Start', st[0] - 10, st[1] + 4, C.ink, { size: 13, align: 'right' });
+    // timings
+    const ts = R * th / VS, tf = (WALL - R * Math.sin(th)) / VF;
+    OPT.label(ctx, 'fly ' + tf.toFixed(2) + ' s', (rel[0] + wx) / 2, rel[1] - 16, C.b, { size: 13, weight: 700, halo: C.panel });
+    const mid = P(R * Math.sin(th / 2) + 2, R * Math.cos(th / 2) + 2);
+    OPT.label(ctx, 'swing ' + ts.toFixed(2) + ' s', Math.max(mid[0] + 6, st[0] + 14), Math.max(mid[1] + 14, rel[1] + 22), C.a,
+      { size: 13, weight: 700, halo: C.panel, align: 'left' });
+    OPT.label(ctx, '50 m', ox + 25 * s, oy + R * s + 40, C.soft, { size: 12 });
+  }
+});
+
+</script>
+</body>
+</html>

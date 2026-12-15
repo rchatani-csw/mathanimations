@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization 1: The Triangle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="opt.css">
+<body>
+<main class="band"><div class="wrap">
+<p class="kicker">Optimization · Problem 1</p>
+<h1>The Triangle</h1>
+<p class="prob">Two sides of a triangle each have length 3, and the angle between them is θ. Slide θ and watch the area change.</p>
+<div class="panes">
+  <div class="stage"><h3>Picture</h3><canvas id="scene" role="img" aria-label="Diagram that changes with the slider"></canvas></div>
+  <div class="stage"><h3>Area vs. input</h3><canvas id="graph" role="img" aria-label="Graph of the output against the slider value"></canvas></div>
+</div>
+<section class="controls">
+  <div class="slider">
+    <label for="x">Angle θ <span id="inVal"></span></label>
+    <input type="range" id="x">
+    <div class="btns"><button class="primary" id="play">Play</button><button id="reset">Reset</button></div>
+  </div>
+  <div class="tiles">
+    <div class="tile out"><div class="lab">Area</div><div class="val" id="outVal"></div><div class="meter" id="meter"><i></i></div></div>
+    <div class="tile best"><div class="lab">Maximum area</div><div class="val" id="bestVal"></div></div>
+  </div>
+</section>
+<nav class="nav" aria-label="Problems"><a href="index.html">All problems</a><a href="p1.html" aria-current=page>1 · Triangle</a><a href="p2.html">2 · Box</a><a href="p3.html">3 · Pen</a><a href="p4.html">4 · Soccer field</a><a href="p5.html">5 · Spider-Man</a></nav>
+</div></main>
+<script src="opt.js"></script>
+<script>
+const rad = d => d * Math.PI / 180;
+OPT.init({
+  min: 0, max: 180, step: 0.5, start: 40, xTick: 30,
+  f: t => 0.5 * 3 * 3 * Math.sin(rad(t)),
+  goal: 'max', sweep: 7,
+  xAxis: 'angle θ (degrees)', yAxis: 'area (sq units)',
+  fmtIn: t => t.toFixed(1) + '°',
+  fmtOut: v => v.toFixed(2) + ' sq units',
+  draw(ctx, w, h, t, C, area) {
+    const half = rad(t) / 2;
+    const Lpx = Math.min((w * 0.86) / 2, (h * 0.72));
+    const ax = w / 2, ay = h * 0.17;
+    const p1 = [ax - Lpx * Math.sin(half), ay + Lpx * Math.cos(half)];
+    const p2 = [ax + Lpx * Math.sin(half), ay + Lpx * Math.cos(half)];
+    // triangle
+    ctx.fillStyle = C.fillA; ctx.strokeStyle = C.a; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // angle arc
+    const r = Math.min(46, Lpx * 0.25);
+    ctx.strokeStyle = C.b; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ax, ay, r, Math.PI / 2 - half, Math.PI / 2 + half); ctx.stroke();
+    OPT.label(ctx, 'θ = ' + t.toFixed(1) + '°', ax, ay - 18, C.b, { halo: C.panel, size: 15 });
+    // side labels
+    const m1 = [(ax + p1[0]) / 2, (ay + p1[1]) / 2], m2 = [(ax + p2[0]) / 2, (ay + p2[1]) / 2];
+    const off = 16;
+    OPT.label(ctx, '3', m1[0] - off * Math.cos(half), m1[1], C.ink, { size: 16, weight: 700, halo: C.panel });
+    OPT.label(ctx, '3', m2[0] + off * Math.cos(half), m2[1], C.ink, { size: 16, weight: 700, halo: C.panel });
+    // vertices
+    ctx.fillStyle = C.ink;
+    [[ax, ay], p1, p2].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); });
+    // area readout
+    const cy = Math.max(ay + r + 24, (ay + p1[1] * 2) / 3);
+    if (t > 140) OPT.label(ctx, 'Area ' + area.toFixed(2), ax, Math.max(p1[1], ay + r) + 26, C.a, { size: 16, weight: 700, halo: C.panel });
+    else if (t > 12) OPT.label(ctx, 'Area ' + area.toFixed(2), ax, Math.min(cy, p1[1] - 14), C.a, { size: 16, weight: 700, halo: C.panel });
+    else OPT.label(ctx, 'Area ' + area.toFixed(2), ax + 60, ay + Lpx * 0.6, C.a, { size: 16, weight: 700, halo: C.panel, align: 'left' });
+  }
+});
+
+</script>
+</body>
+</html>
