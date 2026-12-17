@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometric Sequences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141b2b,#e8ecf5);--soft:light-dark(#566079,#a2abc2);
+--line:light-dark(#dde2ee,#273049);--panel:light-dark(#f3f5fa,#161d2d);
+--a:light-dark(#1f5fa8,#6aa8ff);--b:light-dark(#d1452b,#ff8a6b);--c:light-dark(#178a5a,#4fd39a);--d:light-dark(#a86b00,#f5c04a);--e:light-dark(#7a3fc4,#b98bff)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.band.alt{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--a);margin:0 0 6px}
+h1{font:700 clamp(30px,4.4vw,46px)/1.08 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 22px/1.2 Outfit,sans-serif;margin:0 0 8px}
+h3{font:700 18px/1.2 Outfit,sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);max-width:760px;margin:0;font-size:17px}
+a.back{color:var(--a);text-decoration:none;font-weight:600;font-size:14px}
+p{margin:.5em 0}
+button{font:600 15px Inter,sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;position:relative}
+canvas{display:block;width:100%;height:440px;touch-action:none;cursor:crosshair}
+@media (max-width:600px){canvas{height:340px}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;padding:6px 9px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .12s;transform:translate(-50%,-130%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);padding:8px 8px 2px}
+.legend label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.legend input{accent-color:var(--a);width:17px;height:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card.hl{border-left:5px solid var(--a)}
+.ctl{margin:14px 0}
+.ctl .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.ctl label{font-weight:600;font-size:15px}
+.ctl input[type=number]{width:96px;font:600 16px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--a);height:28px}
+.var{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.12em}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{min-height:36px;padding:0 12px;font-size:14px}
+.formula{font-size:clamp(15px,2vw,18px);margin:6px 0}
+.formula .katex-display{margin:4px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.behave{font-weight:600}
+.behave .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;margin-right:6px;color:var(--bg);background:var(--a)}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+.tablewrap{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--soft);text-align:left;position:sticky;left:0;background:var(--panel)}
+td.sel{background:color-mix(in srgb,var(--d) 22%,transparent);font-weight:700}
+td.mul{color:var(--e);font-size:13px;border-bottom:none}
+td{cursor:pointer}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+.qs .card{margin:0}
+details summary{cursor:pointer;color:var(--a);font-weight:600;margin-top:8px}
+</style>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <a class="back" href="../">← All math animations</a>
+  <p class="kicker" style="margin-top:14px">Sequences</p>
+  <h1>Geometric Sequences</h1>
+  <p class="lead">Each term is the one before it, multiplied by the same number <span class="var">r</span>. Change the starting value and the common ratio and watch what the sequence does.</p>
+
+  <div class="grid">
+    <div>
+      <div class="stage">
+        <canvas id="cv" aria-label="Graph of the sequence terms"></canvas>
+        <div class="tip" id="tip"></div>
+        <div class="legend">
+          <label><input type="checkbox" id="showHops" checked> Show ×<span class="var">r</span> hops</label>
+          <label><input type="checkbox" id="showCurve"> Show the exponential curve <span class="var">y</span> = <span class="var">a</span>₁·<span class="var">r</span><sup><span class="var">x</span>−1</sup> <span id="curveNote" class="hint" style="margin:0"></span></label>
+        </div>
+      </div>
+      <div class="tablewrap" id="tableWrap"></div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Inputs</h3>
+        <div class="ctl">
+          <div class="top"><label for="a1r">Starting value <span class="var">a</span><sub>1</sub></label><input type="number" id="a1n" step="any" value="2"></div>
+          <input type="range" id="a1r" min="-20" max="20" step="0.5" value="2">
+        </div>
+        <div class="ctl">
+          <div class="top"><label for="rr">Common ratio <span class="var">r</span></label><input type="number" id="rn" step="any" value="1.5"></div>
+          <input type="range" id="rr" min="-3" max="3" step="0.05" value="1.5">
+        </div>
+        <div class="ctl">
+          <div class="top"><label for="nr">Number of terms shown</label><input type="number" id="nn" min="2" max="25" step="1" value="10"></div>
+          <input type="range" id="nr" min="2" max="25" step="1" value="10">
+        </div>
+        <div class="btns">
+          <button class="primary" id="play">▶ Build it term by term</button>
+        </div>
+        <p class="hint" style="margin-top:14px">Try a ratio:</p>
+        <div class="btns presets" id="presets">
+          <button data-r="2">r = 2</button>
+          <button data-r="0.5">r = ½</button>
+          <button data-r="-2">r = −2</button>
+          <button data-r="-0.5">r = −½</button>
+          <button data-r="1">r = 1</button>
+          <button data-r="-1">r = −1</button>
+        </div>
+      </div>
+
+      <div class="card hl">
+        <h3>Formula</h3>
+        <div class="formula" id="fExplicit"></div>
+        <div class="formula" id="fRecursive"></div>
+        <div class="ctl">
+          <div class="top"><label for="kr">Zoom in on term <span class="var">n</span></label><output id="ko" style="font-weight:700">5</output></div>
+          <input type="range" id="kr" min="1" max="10" step="1" value="5">
+        </div>
+        <div class="formula" id="fTerm"></div>
+        <p class="hint">Or click any dot on the graph.</p>
+      </div>
+
+      <div class="card">
+        <h3>What is it doing?</h3>
+        <p class="behave" id="behave"></p>
+        <p class="hint" id="behaveWhy"></p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>Investigate</h2>
+  <p class="lead">Use the applet to answer these. Write down a prediction before you move the sliders.</p>
+  <div class="qs">
+    <div class="card"><h3>1. Bigger or smaller?</h3><p>For which values of <span class="var">r</span> do the terms grow without bound? For which do they shrink toward 0?</p>
+      <details><summary>Check</summary><p>When |<span class="var">r</span>| &gt; 1 the terms grow in size; when |<span class="var">r</span>| &lt; 1 they shrink toward 0. The sign of <span class="var">r</span> doesn't change this, only how far it is from 0.</p></details></div>
+    <div class="card"><h3>2. Zig-zag</h3><p>Set <span class="var">r</span> negative. Why do the dots flip above and below the axis?</p>
+      <details><summary>Check</summary><p>Multiplying by a negative number changes the sign every time, so the terms alternate +, −, +, −… The exponential curve can't be drawn for <span class="var">r</span> &lt; 0, because <span class="var">r</span><sup><span class="var">x</span></sup> isn't a real number for most non-integer <span class="var">x</span>.</p></details></div>
+    <div class="card"><h3>3. Flip the starting value</h3><p>Change <span class="var">a</span><sub>1</sub> from 3 to −3. What happens to the graph?</p>
+      <details><summary>Check</summary><p>Every term changes sign, so the whole graph reflects over the <span class="var">x</span>-axis. <span class="var">a</span><sub>1</sub> scales the sequence; <span class="var">r</span> sets its shape.</p></details></div>
+    <div class="card"><h3>4. The special cases</h3><p>What happens when <span class="var">r</span> = 1? When <span class="var">r</span> = 0? When <span class="var">r</span> = −1?</p>
+      <details><summary>Check</summary><p><span class="var">r</span> = 1: every term equals <span class="var">a</span><sub>1</sub>. <span class="var">r</span> = 0: every term after the first is 0. <span class="var">r</span> = −1: the terms bounce between <span class="var">a</span><sub>1</sub> and −<span class="var">a</span><sub>1</sub> forever.</p></details></div>
+    <div class="card"><h3>5. Why n − 1?</h3><p>Zoom in on term 1, then term 2, then term 3. Count the ×<span class="var">r</span> hops it takes to reach each one. Why is the exponent <span class="var">n</span> − 1 and not <span class="var">n</span>?</p>
+      <details><summary>Check</summary><p>Term 1 needs zero hops, term 2 needs one, term <span class="var">n</span> needs <span class="var">n</span> − 1. So <span class="var">a</span><sub><span class="var">n</span></sub> = <span class="var">a</span><sub>1</sub>·<span class="var">r</span><sup><span class="var">n</span>−1</sup>.</p></details></div>
+    <div class="card"><h3>6. Reverse it</h3><p>A sequence has <span class="var">a</span><sub>1</sub> = 4 and <span class="var">a</span><sub>4</sub> = 108. Find <span class="var">r</span>, then check your answer in the applet.</p>
+      <details><summary>Check</summary><p>108 = 4·<span class="var">r</span><sup>3</sup>, so <span class="var">r</span><sup>3</sup> = 27 and <span class="var">r</span> = 3.</p></details></div>
+  </div>
+</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { a1: 2, r: 1.5, n: 10, k: 5, shown: 10, hover: -1 };
+let anim = null;
+
+// ---------- number formatting ----------
+function fmt(v) {
+  if (!isFinite(v)) return v > 0 ? "∞" : "−∞";
+  if (Object.is(v, -0) || Math.abs(v) < 1e-12) return "0";
+  const a = Math.abs(v);
+  let s;
+  if (a >= 1e7 || a < 1e-4) {
+    const [m, e] = v.toExponential(3).split("e");
+    const sup = String(parseInt(e)).replace(/./g, c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || "⁻");
+    return (parseFloat(m) + "×10" + sup).replace("-", "−");
+  }
+  s = String(parseFloat(v.toPrecision(6)));
+  return s.replace("-", "−");
+}
+function tex(v) {
+  if (Math.abs(v) < 1e-12) return "0";
+  const a = Math.abs(v);
+  if (a >= 1e7 || a < 1e-4) {
+    const [m, e] = v.toExponential(3).split("e");
+    return parseFloat(m) + "\\times10^{" + parseInt(e) + "}";
+  }
+  return String(parseFloat(v.toPrecision(6)));
+}
+const paren = v => v < 0 ? "(" + tex(v) + ")" : tex(v);
+const term = i => S.a1 * Math.pow(S.r, i - 1);
+
+// ---------- controls ----------
+function bind(rangeId, numId, key, isInt) {
+  const R = $(rangeId), N = $(numId);
+  R.addEventListener("input", () => { S[key] = +R.value; N.value = R.value; changed(); });
+  N.addEventListener("input", () => {
+    let v = parseFloat(N.value);
+    if (!isFinite(v)) return;
+    if (isInt) v = Math.max(2, Math.min(25, Math.round(v)));
+    S[key] = v; R.value = v; changed();
+  });
+}
+bind("a1r", "a1n", "a1");
+bind("rr", "rn", "r");
+bind("nr", "nn", "n", true);
+$("kr").addEventListener("input", e => { S.k = +e.target.value; update(); });
+$("showHops").addEventListener("change", draw);
+$("showCurve").addEventListener("change", draw);
+$("presets").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  setR(+b.dataset.r);
+});
+function setR(v) { S.r = v; $("rr").value = v; $("rn").value = v; changed(); }
+$("play").addEventListener("click", play);
+
+function changed() {
+  stopAnim();
+  S.shown = S.n;
+  $("kr").max = S.n;
+  if (S.k > S.n) S.k = S.n;
+  $("kr").value = S.k;
+  update();
+}
+
+// ---------- text panels ----------
+function katexInto(el, s) {
+  if (window.katex) katex.render(s, el, { displayMode: true, throwOnError: false });
+  else el.textContent = s;
+}
+function update() {
+  $("ko").textContent = S.k;
+  const a = tex(S.a1), r = paren(S.r);
+  katexInto($("fExplicit"), `a_n = ${a}\\cdot ${r}^{\\,n-1}`);
+  katexInto($("fRecursive"), `a_1 = ${a},\\quad a_n = a_{n-1}\\cdot ${r}`);
+  const k = S.k;
+  katexInto($("fTerm"),
+    `a_{${k}} = ${a}\\cdot ${r}^{${k}-1} = ${a}\\cdot ${r}^{${k - 1}} = \\mathbf{${tex(term(k))}}`);
+  describe();
+  table();
+  draw();
+}
+
+function describe() {
+  const r = S.r, a1 = S.a1, ar = Math.abs(r);
+  let tag, color, text, why;
+  if (a1 === 0) { tag = "Zero"; color = "--soft"; text = "Every term is 0.";
+    why = "Starting at 0, multiplying by anything keeps you at 0."; }
+  else if (r === 0) { tag = "Collapses"; color = "--soft"; text = "Every term after the first is 0.";
+    why = "Multiplying by 0 wipes out the term, and it stays 0."; }
+  else if (r === 1) { tag = "Constant"; color = "--c"; text = `Every term equals ${fmt(a1)}.`;
+    why = "Multiplying by 1 changes nothing."; }
+  else if (r === -1) { tag = "Bounces"; color = "--e"; text = `Terms flip between ${fmt(a1)} and ${fmt(-a1)} forever.`;
+    why = "Multiplying by −1 only changes the sign; the size stays the same."; }
+  else {
+    const size = ar > 1 ? "grows" : "shrinks toward 0";
+    if (r > 0) {
+      if (ar > 1) { tag = "Exponential growth"; color = "--b";
+        text = a1 > 0 ? "Terms increase without bound." : "Terms decrease without bound (more and more negative)."; }
+      else { tag = "Exponential decay"; color = "--a";
+        text = "Terms get closer and closer to 0 but never reach it."; }
+      why = `|r| = ${fmt(ar)} is ${ar > 1 ? "greater" : "less"} than 1, so each multiplication makes the term ${ar > 1 ? "bigger" : "smaller"} in size. r is positive, so every term has the same sign as a₁.`;
+    } else {
+      tag = ar > 1 ? "Alternating & growing" : "Alternating & shrinking"; color = "--e";
+      text = `Signs alternate +/−, and the size ${size}.`;
+      why = `r is negative, so the sign flips each step. |r| = ${fmt(ar)} is ${ar > 1 ? "greater" : "less"} than 1, so the size ${ar > 1 ? "keeps increasing" : "keeps decreasing"}.`;
+    }
+  }
+  $("behave").innerHTML = `<span class="tag" style="background:var(${color})">${tag}</span>${text}`;
+  $("behaveWhy").textContent = why;
+}
+
+function table() {
+  const n = S.n;
+  let h = "<table><tr><th>n</th>";
+  for (let i = 1; i <= n; i++) h += `<td data-k="${i}" class="${i === S.k ? "sel" : ""}">${i}</td>`;
+  h += "</tr><tr><th>a<sub>n</sub></th>";
+  for (let i = 1; i <= n; i++) h += `<td data-k="${i}" class="${i === S.k ? "sel" : ""}">${i <= S.shown ? fmt(term(i)) : "?"}</td>`;
+  h += `</tr><tr><th></th>`;
+  for (let i = 1; i <= n; i++) h += `<td class="mul">${i < n ? "×" + fmt(S.r) + " →" : ""}</td>`;
+  h += "</tr></table>";
+  $("tableWrap").innerHTML = h;
+}
+$("tableWrap").addEventListener("click", e => {
+  const td = e.target.closest("td[data-k]"); if (!td) return;
+  S.k = +td.dataset.k; $("kr").value = S.k; update();
+});
+
+// ---------- graph ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+let geo = null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() ||
+  getComputedStyle(document.body).getPropertyValue(n).trim();
+function col(name) {
+  // resolve light-dark() colors via a probe element
+  const p = col.p || (col.p = Object.assign(document.createElement("span"), { style: "display:none" }));
+  if (!p.isConnected) document.body.appendChild(p);
+  p.style.color = `var(${name})`;
+  return getComputedStyle(p).color;
+}
+
+function axisLbl(v) {
+  if (Math.abs(v) >= 1e9) return fmt(v);
+  return Number(v.toPrecision(10)).toLocaleString("en-US", { maximumFractionDigits: 6 }).replace("-", "−");
+}
+function niceStep(range, target) {
+  const raw = range / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / mag;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const C = { ink: col("--ink"), soft: col("--soft"), line: col("--line"), a: col("--a"),
+              b: col("--b"), c: col("--c"), d: col("--d"), e: col("--e") };
+  const n = S.n, vals = [];
+  for (let i = 1; i <= n; i++) vals.push(term(i));
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (!isFinite(lo) || !isFinite(hi)) { lo = -1; hi = 1; }
+  if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const padY = (hi - lo) * 0.08; hi += padY; if (lo < 0) lo -= padY;
+
+  const step = niceStep(hi - lo, 6), ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v);
+  ctx.font = "13px Inter, sans-serif";
+  const lw = Math.max(...ticks.map(v => ctx.measureText(axisLbl(v)).width));
+  const m = { l: Math.ceil(lw) + 16, r: 18, t: 28, b: 40 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const X = i => m.l + (i - 0.4) / (n + 0.2) * pw;   // i from 1..n
+  const Xc = x => m.l + (x - 0.4) / (n + 0.2) * pw;
+  const Y = v => m.t + (hi - v) / (hi - lo) * ph;
+  geo = { X, Y, vals };
+  $("curveNote").textContent = S.r > 0 ? "" : "(only exists when r > 0)";
+
+  // grid + y labels
+  ctx.font = "13px Inter, sans-serif";
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (const v of ticks) {
+    const y = Y(v);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(W - m.r, y); ctx.stroke();
+    ctx.fillStyle = C.soft; ctx.fillText(axisLbl(v), m.l - 8, y);
+  }
+  // x axis (y=0)
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(m.l, Y(0)); ctx.lineTo(W - m.r, Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, H - m.b); ctx.stroke();
+  // x labels
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = C.soft;
+  const every = n > 16 ? 2 : 1;
+  for (let i = 1; i <= n; i++) if (i % every === 1 || every === 1) ctx.fillText(i, X(i), H - m.b + 8);
+  ctx.font = "italic 15px 'Times New Roman', serif"; ctx.fillStyle = C.ink;
+  ctx.fillText("n", W - m.r - 6, H - m.b + 22);
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText("aₙ", m.l + 8, m.t - 4);
+
+  // exponential curve (only meaningful for r > 0)
+  if ($("showCurve").checked && S.r > 0) {
+    ctx.strokeStyle = C.c; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    let first = true;
+    for (let px = 0; px <= 400; px++) {
+      const x = 0.6 + (n + 0.2 - 0.6 + 0.2) * px / 400;
+      const v = S.a1 * Math.pow(S.r, x - 1), y = Y(v);
+      if (y < m.t - 50 || y > H + 50) { first = true; continue; }
+      first ? ctx.moveTo(Xc(x), y) : ctx.lineTo(Xc(x), y); first = false;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // selected-term guide
+  const k = S.k;
+  if (k <= S.shown) {
+    ctx.strokeStyle = C.d; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(k), Y(0)); ctx.lineTo(X(k), Y(vals[k - 1])); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ×r hops
+  if ($("showHops").checked && n <= 15) {
+    ctx.strokeStyle = C.e; ctx.fillStyle = C.e; ctx.lineWidth = 1.6;
+    ctx.font = "600 12px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    for (let i = 1; i < Math.min(S.shown, n); i++) {
+      const x1 = X(i), y1 = Y(vals[i - 1]), x2 = X(i + 1), y2 = Y(vals[i]);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 30;
+      ctx.beginPath(); ctx.moveTo(x1 + 4, y1 - 6); ctx.quadraticCurveTo(mx, my, x2 - 4, y2 - 8); ctx.stroke();
+      // arrowhead
+      const ang = Math.atan2((y2 - 8) - my, (x2 - 4) - mx);
+      ctx.beginPath();
+      ctx.moveTo(x2 - 4, y2 - 8);
+      ctx.lineTo(x2 - 4 - 8 * Math.cos(ang - 0.4), y2 - 8 - 8 * Math.sin(ang - 0.4));
+      ctx.lineTo(x2 - 4 - 8 * Math.cos(ang + 0.4), y2 - 8 - 8 * Math.sin(ang + 0.4));
+      ctx.closePath(); ctx.fill();
+      if (n <= 12) ctx.fillText("×" + fmt(S.r), mx, (y1 + y2) / 4 + my / 2 - 2);
+    }
+  }
+
+  // points
+  for (let i = 1; i <= Math.min(S.shown, n); i++) {
+    const x = X(i), y = Y(vals[i - 1]);
+    const sel = i === k, hov = i === S.hover;
+    ctx.beginPath(); ctx.arc(x, y, sel || hov ? 8 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = sel ? C.d : vals[i - 1] >= 0 ? C.a : C.b;
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = col("--panel"); ctx.stroke();
+  }
+}
+
+// hover + click on graph
+function nearest(ev) {
+  if (!geo) return -1;
+  const rc = cv.getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
+  let best = -1, bd = 30 * 30;
+  for (let i = 1; i <= Math.min(S.shown, S.n); i++) {
+    const dx = geo.X(i) - mx, dy = geo.Y(geo.vals[i - 1]) - my, d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = i; }
+  }
+  // fall back to column match so small/flat dots are still easy to hit
+  if (best < 0) for (let i = 1; i <= Math.min(S.shown, S.n); i++) if (Math.abs(geo.X(i) - mx) < 12) best = i;
+  return best;
+}
+cv.addEventListener("pointermove", ev => {
+  const i = nearest(ev), tip = $("tip");
+  if (i !== S.hover) { S.hover = i; draw(); }
+  if (i > 0) {
+    tip.textContent = `n = ${i},  aₙ = ${fmt(geo.vals[i - 1])}`;
+    tip.style.left = (geo.X(i) + 10) + "px";
+    tip.style.top = (geo.Y(geo.vals[i - 1]) + 10) + "px";
+    tip.style.opacity = 1;
+  } else tip.style.opacity = 0;
+});
+cv.addEventListener("pointerleave", () => { S.hover = -1; $("tip").style.opacity = 0; draw(); });
+cv.addEventListener("click", ev => {
+  const i = nearest(ev); if (i < 1) return;
+  S.k = i; $("kr").value = i; update();
+});
+
+// term-by-term build
+function stopAnim() { if (anim) { clearInterval(anim); anim = null; $("play").textContent = "▶ Build it term by term"; } }
+function play() {
+  if (anim) { stopAnim(); S.shown = S.n; update(); return; }
+  S.shown = 1; S.k = 1; $("kr").value = 1; update();
+  $("play").textContent = "■ Stop";
+  anim = setInterval(() => {
+    if (S.shown >= S.n) { stopAnim(); return; }
+    S.shown++; S.k = S.shown; $("kr").value = S.k; update();
+  }, 700);
+}
+
+window.addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+window.addEventListener("load", update);
+update();
+</script>
+</body>
+</html>
